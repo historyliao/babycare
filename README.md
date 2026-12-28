@@ -4,6 +4,8 @@
 
 当前交付版本：**v0.4.1**。安装包在 [dist/babycare-v0.4.1.apk](dist/babycare-v0.4.1.apk)。
 
+GitHub Release：[v0.4.1](https://github.com/historyliao/babycare/releases/tag/v0.4.1) · [发布说明（含适用系统版本）](docs/RELEASES/v0.4.1.md)
+
 > 已在 **实体 MX5 / Android 5.1 / Flyme 6.3.5.0A** 上安装并完成核心流程验收，包括三类记录、Flyme 时间选择器、夜间模式、文件选择器导出、清空后的备份恢复，以及强杀应用后的数据与进行中睡眠保留。另有 Android 5.1.1 模拟器上的跨午夜样本和删改回归。详见[验证记录](docs/VERIFICATION.md)。
 
 v0.2.0 新增**大便颜色**：可选黄色、绿色、棕色、黑色、红色、灰白色、其他或未记录。颜色在录入、编辑、时间线、今日汇总、统计分布、备份中完整支持，并兼容 v0.1.x 的备份格式与数据库。
