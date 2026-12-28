@@ -133,6 +133,19 @@ public class RecordFilterTest {
         assertTrue(RecordFilter.SLEEP.apply(Collections.emptyList()).isEmpty());
     }
 
+    @Test
+    public void countsHaveOneBucketPerColumnAndAddUp() {
+        int[] counts = RecordFilter.counts(chronologicalItems());
+        assertEquals(3, counts[RecordFilter.ALL.ordinal()]);
+        assertEquals(1, counts[RecordFilter.FEEDING.ordinal()]);
+        assertEquals(1, counts[RecordFilter.DIAPER.ordinal()]);
+        assertEquals(1, counts[RecordFilter.SLEEP.ordinal()]);
+        assertEquals(counts[RecordFilter.ALL.ordinal()],
+                counts[RecordFilter.FEEDING.ordinal()] + counts[RecordFilter.DIAPER.ordinal()]
+                        + counts[RecordFilter.SLEEP.ordinal()]);
+        assertEquals(4, RecordFilter.counts(null).length);
+    }
+
     private static FeedingRecord feeding(long id, long at) {
         FeedingRecord result = new FeedingRecord();
         result.id = id;

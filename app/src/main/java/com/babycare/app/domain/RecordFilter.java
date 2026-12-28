@@ -35,5 +35,18 @@ public enum RecordFilter {
         }
         return ALL;
     }
-}
 
+    /** Row counts for every column, indexed by {@link #ordinal()}. */
+    public static int[] counts(List<TimelineItem> items) {
+        int[] result = new int[values().length];
+        if (items == null) return result;
+        for (TimelineItem item : items) {
+            if (item == null) continue;
+            result[ALL.ordinal()]++;
+            if (item.type == TimelineItem.TYPE_FEEDING) result[FEEDING.ordinal()]++;
+            else if (item.type == TimelineItem.TYPE_DIAPER) result[DIAPER.ordinal()]++;
+            else if (item.type == TimelineItem.TYPE_SLEEP) result[SLEEP.ordinal()]++;
+        }
+        return result;
+    }
+}

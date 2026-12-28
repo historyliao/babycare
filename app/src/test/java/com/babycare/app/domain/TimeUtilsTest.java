@@ -66,4 +66,15 @@ public class TimeUtilsTest {
         long t = at(2026, 12, 28, 9, 5) + 59_999;
         assertEquals(at(2026, 12, 28, 9, 5), TimeUtils.minuteFloor(t));
     }
+
+    @Test
+    public void relativeTimeUsesWholeMinutesAndFallsBackToDays() {
+        long now = at(2026, 12, 28, 18, 0);
+        assertEquals("刚刚", TimeUtils.relativeAgo(now - 59_999, now));
+        assertEquals("1 分钟前", TimeUtils.relativeAgo(now - 60_000, now));
+        assertEquals("2 小时 15 分前", TimeUtils.relativeAgo(now - 8_100_000, now));
+        assertEquals("3 天前", TimeUtils.relativeAgo(now - 3L * 24 * 60 * 60 * 1000, now));
+        assertEquals("3 天 2 小时前",
+                TimeUtils.relativeAgo(now - (3L * 24 + 2) * 60 * 60 * 1000, now));
+    }
 }

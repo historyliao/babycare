@@ -30,11 +30,27 @@
             android:text="@string/nav_stats" />
 
         <Button
+            android:id="@+id/btnGrowth"
+            style="@style/TopTextButton"
+            android:layout_width="wrap_content"
+            android:layout_height="48dp"
+            android:text="@string/nav_growth" />
+
+        <Button
             android:id="@+id/btnSettings"
             style="@style/TopTextButton"
             android:layout_width="wrap_content"
             android:layout_height="48dp"
             android:text="@string/nav_settings" />
+
+        <Button
+            android:id="@+id/btnNight"
+            style="@style/TopTextButton"
+            android:layout_width="48dp"
+            android:layout_height="48dp"
+            android:paddingLeft="0dp"
+            android:paddingRight="0dp"
+            android:textSize="20sp" />
     </LinearLayout>
 
     <LinearLayout
@@ -93,6 +109,63 @@
         android:paddingRight="16dp"
         android:paddingBottom="8dp"
         android:scrollbarStyle="outsideOverlay" />
+
+    <TextView
+        android:id="@+id/emptyState"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginLeft="16dp"
+        android:layout_marginTop="12dp"
+        android:layout_marginRight="16dp"
+        android:layout_marginBottom="10dp"
+        android:gravity="center"
+        android:lineSpacingExtra="5dp"
+        android:text="@string/empty_day"
+        android:textColor="?attr/textSecondary"
+        android:textSize="15sp"
+        android:visibility="gone" />
+
+    <include layout="@layout/view_filter_dock" />
+
+    <LinearLayout
+        android:id="@+id/backupHint"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginLeft="16dp"
+        android:layout_marginRight="16dp"
+        android:layout_marginBottom="2dp"
+        android:background="@drawable/bg_banner"
+        android:backgroundTint="?attr/cardBg"
+        android:gravity="center_vertical"
+        android:minHeight="48dp"
+        android:orientation="horizontal"
+        android:paddingLeft="12dp"
+        android:paddingRight="2dp"
+        android:visibility="gone">
+
+        <TextView
+            android:id="@+id/backupHintText"
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_weight="1"
+            android:lineSpacingExtra="1dp"
+            android:textColor="?attr/textPrimary"
+            android:textSize="13sp" />
+
+        <Button
+            android:id="@+id/btnBackupGo"
+            style="@style/TopTextButton"
+            android:layout_width="wrap_content"
+            android:layout_height="48dp"
+            android:text="@string/backup_go" />
+
+        <Button
+            android:id="@+id/btnBackupSnooze"
+            style="@style/TopTextButton"
+            android:layout_width="wrap_content"
+            android:layout_height="48dp"
+            android:text="@string/backup_later" />
+    </LinearLayout>
 
     <LinearLayout
         android:id="@+id/undoBar"
@@ -164,4 +237,3 @@
             android:text="@string/action_sleep" />
     </LinearLayout>
 </LinearLayout>
-

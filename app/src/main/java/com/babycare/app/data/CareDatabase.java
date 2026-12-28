@@ -7,11 +7,12 @@ import android.database.sqlite.SQLiteOpenHelper;
 /** Framework-only SQLite schema. No AndroidX or ORM dependency is needed. */
 public final class CareDatabase extends SQLiteOpenHelper {
     public static final String NAME = "babycare.db";
-    public static final int VERSION = 2;
+    public static final int VERSION = 3;
 
     static final String TABLE_FEEDING = "feeding";
     static final String TABLE_DIAPER = "diaper";
     static final String TABLE_SLEEP = "sleep";
+    static final String TABLE_GROWTH = "growth";
 
     static final String SCHEMA_FEEDING =
             "CREATE TABLE feeding ("
@@ -51,6 +52,17 @@ public final class CareDatabase extends SQLiteOpenHelper {
                     + "updated_at INTEGER NOT NULL"
                     + ");";
 
+    static final String SCHEMA_GROWTH =
+            "CREATE TABLE growth ("
+                    + "id INTEGER PRIMARY KEY AUTOINCREMENT,"
+                    + "measured_at INTEGER NOT NULL,"
+                    + "height_mm INTEGER CHECK(height_mm IS NULL OR (height_mm >= 200 AND height_mm <= 3000)),"
+                    + "weight_g INTEGER CHECK(weight_g IS NULL OR (weight_g >= 100 AND weight_g <= 500000)),"
+                    + "created_at INTEGER NOT NULL,"
+                    + "updated_at INTEGER NOT NULL,"
+                    + "CHECK(height_mm IS NOT NULL OR weight_g IS NOT NULL)"
+                    + ");";
+
     public CareDatabase(Context context) {
         super(context.getApplicationContext(), NAME, null, VERSION);
     }
@@ -66,9 +78,11 @@ public final class CareDatabase extends SQLiteOpenHelper {
         db.execSQL(SCHEMA_FEEDING);
         db.execSQL(SCHEMA_DIAPER);
         db.execSQL(SCHEMA_SLEEP);
+        db.execSQL(SCHEMA_GROWTH);
         db.execSQL("CREATE INDEX feeding_time_idx ON feeding(occurred_at);");
         db.execSQL("CREATE INDEX diaper_time_idx ON diaper(occurred_at);");
         db.execSQL("CREATE INDEX sleep_time_idx ON sleep(start_at, end_at);");
+        db.execSQL("CREATE INDEX growth_time_idx ON growth(measured_at);");
     }
 
     @Override
@@ -77,6 +91,10 @@ public final class CareDatabase extends SQLiteOpenHelper {
             db.execSQL("ALTER TABLE diaper ADD COLUMN stool_color TEXT "
                     + "CHECK(stool_color IS NULL OR stool_color IN "
                     + "('yellow','green','brown','black','red','pale','other'))");
+        }
+        if (oldVersion < 3) {
+            db.execSQL(SCHEMA_GROWTH);
+            db.execSQL("CREATE INDEX growth_time_idx ON growth(measured_at);");
         }
     }
 }

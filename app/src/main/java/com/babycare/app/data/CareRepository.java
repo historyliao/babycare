@@ -7,10 +7,13 @@ import android.database.sqlite.SQLiteDatabase;
 
 import com.babycare.app.domain.BackupData;
 import com.babycare.app.domain.DayData;
+import com.babycare.app.domain.GrowthUnits;
+import com.babycare.app.domain.RecentState;
 import com.babycare.app.domain.StoolColors;
 import com.babycare.app.domain.TimeUtils;
 import com.babycare.app.model.DiaperRecord;
 import com.babycare.app.model.FeedingRecord;
+import com.babycare.app.model.GrowthRecord;
 import com.babycare.app.model.SleepRecord;
 
 import java.util.ArrayList;
@@ -204,6 +207,53 @@ public final class CareRepository {
         return v;
     }
 
+    // ---- Growth measurements -------------------------------------------
+
+    public long addGrowth(GrowthRecord g) throws DataException {
+        long now = System.currentTimeMillis();
+        validateGrowth(g, now);
+        return helper.getWritableDatabase().insertOrThrow(CareDatabase.TABLE_GROWTH, null,
+                growthValues(g, now, false));
+    }
+
+    public void updateGrowth(GrowthRecord g) throws DataException {
+        if (g.id <= 0) throw new DataException("身高体重记录不存在。");
+        long now = System.currentTimeMillis();
+        validateGrowth(g, now);
+        int count = helper.getWritableDatabase().update(CareDatabase.TABLE_GROWTH,
+                growthValues(g, now, true), "id=?", args(g.id));
+        if (count != 1) throw new DataException("这条身高体重记录已不存在。");
+    }
+
+    public void deleteGrowth(long id) {
+        helper.getWritableDatabase().delete(CareDatabase.TABLE_GROWTH, "id=?", args(id));
+    }
+
+    private void validateGrowth(GrowthRecord g, long now) throws DataException {
+        validateEventTime(g.measuredAt, now, "测量");
+        if (g.heightMm == null && g.weightG == null) {
+            throw new DataException("请至少填写身高或体重。");
+        }
+        if (g.heightMm != null
+                && (g.heightMm < GrowthUnits.MIN_HEIGHT_MM || g.heightMm > GrowthUnits.MAX_HEIGHT_MM)) {
+            throw new DataException(GrowthUnits.HEIGHT_RANGE_ERROR);
+        }
+        if (g.weightG != null
+                && (g.weightG < GrowthUnits.MIN_WEIGHT_G || g.weightG > GrowthUnits.MAX_WEIGHT_G)) {
+            throw new DataException(GrowthUnits.WEIGHT_RANGE_ERROR);
+        }
+    }
+
+    private ContentValues growthValues(GrowthRecord g, long now, boolean includeUpdatedOnly) {
+        ContentValues v = new ContentValues();
+        v.put("measured_at", g.measuredAt);
+        if (g.heightMm == null) v.putNull("height_mm"); else v.put("height_mm", g.heightMm);
+        if (g.weightG == null) v.putNull("weight_g"); else v.put("weight_g", g.weightG);
+        if (!includeUpdatedOnly) v.put("created_at", now);
+        v.put("updated_at", now);
+        return v;
+    }
+
     private void validateEventTime(long time, long now, String what) throws DataException {
         if (time < EARLIEST_TIME) throw new DataException(what + "时间无效。");
         if (time > now + SLACK_MS) throw new DataException(what + "时间不能晚于现在。");
@@ -237,7 +287,32 @@ public final class CareRepository {
         counts.feedings = count(db, CareDatabase.TABLE_FEEDING);
         counts.diapers = count(db, CareDatabase.TABLE_DIAPER);
         counts.sleeps = count(db, CareDatabase.TABLE_SLEEP);
+        counts.growth = count(db, CareDatabase.TABLE_GROWTH);
         return counts;
+    }
+
+    /** All measurements, newest first for the growth list. */
+    public List<GrowthRecord> loadGrowthRecords() {
+        return queryGrowth(helper.getReadableDatabase(), null, null, false);
+    }
+
+    /** Cross-history facts for the compact "recent" strip on today's page. */
+    public RecentState loadRecentState() {
+        SQLiteDatabase db = helper.getReadableDatabase();
+        RecentState out = new RecentState();
+        List<FeedingRecord> feedings = queryFeedings(db, "1=1", new String[0]);
+        if (!feedings.isEmpty()) out.lastFeeding = feedings.get(0);
+        List<DiaperRecord> diapers = queryDiapers(db, "1=1", new String[0]);
+        if (!diapers.isEmpty()) out.lastDiaper = diapers.get(0);
+        List<SleepRecord> active = querySleeps(db, "end_at IS NULL", new String[0]);
+        if (!active.isEmpty()) out.activeSleep = active.get(0);
+        Cursor c = db.rawQuery("SELECT MAX(end_at) FROM sleep WHERE end_at IS NOT NULL", null);
+        try {
+            if (c.moveToFirst() && !c.isNull(0)) out.lastWakeAt = c.getLong(0);
+        } finally {
+            c.close();
+        }
+        return out;
     }
 
     private int count(SQLiteDatabase db, String table) {
@@ -256,6 +331,7 @@ public final class CareRepository {
         out.feedings.addAll(queryFeedings(db, null, null));
         out.diapers.addAll(queryDiapers(db, null, null));
         out.sleeps.addAll(querySleeps(db, null, null));
+        out.growth.addAll(queryGrowth(db, null, null, true));
         return out;
     }
 
@@ -267,6 +343,7 @@ public final class CareRepository {
             db.delete(CareDatabase.TABLE_FEEDING, null, null);
             db.delete(CareDatabase.TABLE_DIAPER, null, null);
             db.delete(CareDatabase.TABLE_SLEEP, null, null);
+            db.delete(CareDatabase.TABLE_GROWTH, null, null);
             for (FeedingRecord f : data.feedings) {
                 ContentValues v = feedingValues(f, f.updatedAt, false);
                 v.put("id", f.id);
@@ -284,6 +361,12 @@ public final class CareRepository {
                 v.put("id", s.id);
                 v.put("created_at", s.createdAt);
                 db.insertOrThrow(CareDatabase.TABLE_SLEEP, null, v);
+            }
+            for (GrowthRecord g : data.growth) {
+                ContentValues v = growthValues(g, g.updatedAt, false);
+                v.put("id", g.id);
+                v.put("created_at", g.createdAt);
+                db.insertOrThrow(CareDatabase.TABLE_GROWTH, null, v);
             }
             db.setTransactionSuccessful();
         } catch (RuntimeException e) {
@@ -365,6 +448,31 @@ public final class CareRepository {
         return out;
     }
 
+    private List<GrowthRecord> queryGrowth(SQLiteDatabase db, String where, String[] selectionArgs,
+                                           boolean forExport) {
+        List<GrowthRecord> out = new ArrayList<>();
+        String order = forExport ? "id ASC" : "measured_at DESC, id DESC";
+        Cursor c = db.query(CareDatabase.TABLE_GROWTH, null, where, selectionArgs,
+                null, null, order);
+        try {
+            while (c.moveToNext()) {
+                GrowthRecord g = new GrowthRecord();
+                g.id = c.getLong(c.getColumnIndexOrThrow("id"));
+                g.measuredAt = c.getLong(c.getColumnIndexOrThrow("measured_at"));
+                int height = c.getColumnIndexOrThrow("height_mm");
+                int weight = c.getColumnIndexOrThrow("weight_g");
+                g.heightMm = c.isNull(height) ? null : c.getInt(height);
+                g.weightG = c.isNull(weight) ? null : c.getInt(weight);
+                g.createdAt = c.getLong(c.getColumnIndexOrThrow("created_at"));
+                g.updatedAt = c.getLong(c.getColumnIndexOrThrow("updated_at"));
+                out.add(g);
+            }
+        } finally {
+            c.close();
+        }
+        return out;
+    }
+
     private static String[] args(long... values) {
         String[] out = new String[values.length];
         for (int i = 0; i < values.length; i++) out[i] = String.valueOf(values[i]);
@@ -375,9 +483,10 @@ public final class CareRepository {
         public int feedings;
         public int diapers;
         public int sleeps;
+        public int growth;
 
         public int total() {
-            return feedings + diapers + sleeps;
+            return feedings + diapers + sleeps + growth;
         }
     }
 }

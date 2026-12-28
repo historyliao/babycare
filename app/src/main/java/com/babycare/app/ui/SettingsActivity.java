@@ -39,6 +39,7 @@ public final class SettingsActivity extends BaseActivity {
     private CareRepository repo;
     private Switch nightSwitch;
     private TextView localCounts;
+    private TextView backupStatus;
     private TextView versionText;
 
     @Override
@@ -48,6 +49,7 @@ public final class SettingsActivity extends BaseActivity {
         repo = ((BabyCareApp) getApplication()).repository();
         nightSwitch = (Switch) findViewById(R.id.nightSwitch);
         localCounts = (TextView) findViewById(R.id.localCounts);
+        backupStatus = (TextView) findViewById(R.id.backupStatus);
         versionText = (TextView) findViewById(R.id.versionText);
 
         findViewById(R.id.btnBack).setOnClickListener(v -> finish());
@@ -63,6 +65,7 @@ public final class SettingsActivity extends BaseActivity {
         });
         findViewById(R.id.btnExport).setOnClickListener(v -> beginExport());
         findViewById(R.id.btnImport).setOnClickListener(v -> beginImport());
+        refreshBackupStatus();
     }
 
     private String versionName() {
@@ -92,8 +95,8 @@ public final class SettingsActivity extends BaseActivity {
             @Override
             public void onSuccess(CareRepository.RecordCounts value) {
                 if (!alive()) return;
-                localCounts.setText("本机现有：吃奶 " + value.feedings + " 条 · 尿布 "
-                        + value.diapers + " 条 · 睡眠 " + value.sleeps + " 条");
+                localCounts.setText(getString(R.string.local_counts_format,
+                        value.feedings, value.diapers, value.sleeps, value.growth));
             }
 
             @Override
@@ -101,6 +104,22 @@ public final class SettingsActivity extends BaseActivity {
                 if (alive()) localCounts.setText("暂时无法读取本机记录数量。");
             }
         });
+    }
+
+    private void refreshBackupStatus() {
+        long last = AppPrefs.lastBackupAt(this);
+        if (last <= 0) {
+            backupStatus.setText(R.string.backup_status_never);
+            return;
+        }
+        long now = System.currentTimeMillis();
+        String when;
+        if (TimeUtils.isSameDay(last, now)) {
+            when = getString(R.string.backup_status_today, TimeUtils.time(last));
+        } else {
+            when = getString(R.string.backup_status_date, TimeUtils.monthDay(last), TimeUtils.time(last));
+        }
+        backupStatus.setText(getString(R.string.backup_status_last, when));
     }
 
     private void beginExport() {
@@ -149,12 +168,16 @@ public final class SettingsActivity extends BaseActivity {
                 } finally {
                     out.close();
                 }
+                AppPrefs.recordBackup(SettingsActivity.this, System.currentTimeMillis());
                 return null;
             }
         }, new Async.Callback<Void>() {
             @Override
             public void onSuccess(Void value) {
-                if (alive()) toast(getString(R.string.toast_exported));
+                if (alive()) {
+                    refreshBackupStatus();
+                    toast(getString(R.string.toast_exported));
+                }
             }
 
             @Override
@@ -220,9 +243,10 @@ public final class SettingsActivity extends BaseActivity {
         BackupData b = preview.data;
         CareRepository.RecordCounts c = preview.current;
         String message = "备份包含：吃奶 " + b.feedings.size() + " 条、尿布 "
-                + b.diapers.size() + " 条、睡眠 " + b.sleeps.size() + " 条。\n\n"
+                + b.diapers.size() + " 条、睡眠 " + b.sleeps.size()
+                + " 条、身高体重 " + b.growth.size() + " 条。\n\n"
                 + "当前本机：吃奶 " + c.feedings + " 条、尿布 " + c.diapers
-                + " 条、睡眠 " + c.sleeps + " 条。\n\n"
+                + " 条、睡眠 " + c.sleeps + " 条、身高体重 " + c.growth + " 条。\n\n"
                 + "恢复会清空本机现有记录并替换为备份内容。恢复前会自动把当前数据保存一份本机副本。";
         new AlertDialog.Builder(this)
                 .setTitle(R.string.restore_title)
@@ -257,7 +281,8 @@ public final class SettingsActivity extends BaseActivity {
                 if (!alive()) return;
                 refreshCounts();
                 String message = "已恢复：吃奶 " + result.counts.feedings + " 条、尿布 "
-                        + result.counts.diapers + " 条、睡眠 " + result.counts.sleeps + " 条。\n\n"
+                        + result.counts.diapers + " 条、睡眠 " + result.counts.sleeps
+                        + " 条、身高体重 " + result.counts.growth + " 条。\n\n"
                         + "恢复前的数据副本已保存到：\n" + result.safetyPath;
                 AlertDialog dialog = new AlertDialog.Builder(SettingsActivity.this)
                         .setTitle("恢复完成")
@@ -333,6 +358,7 @@ public final class SettingsActivity extends BaseActivity {
     protected void onResume() {
         super.onResume();
         refreshCounts();
+        refreshBackupStatus();
     }
 
     private static final class ImportPreview {

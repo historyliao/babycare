@@ -32,6 +32,7 @@ import java.util.List;
 
 public final class StatsActivity extends BaseActivity implements BaseRecordDialog.Listener {
     public static final String EXTRA_DAY_START = "day_start";
+    public static final String EXTRA_FILTER = "filter";
     private static final String STATE_FILTER = "stats_filter";
 
     private CareRepository repo;
@@ -66,6 +67,8 @@ public final class StatsActivity extends BaseActivity implements BaseRecordDialo
         selectedDay = TimeUtils.startOfDay(System.currentTimeMillis());
         if (savedInstanceState != null) {
             activeFilter = RecordFilter.fromName(savedInstanceState.getString(STATE_FILTER));
+        } else if (getIntent() != null) {
+            activeFilter = RecordFilter.fromName(getIntent().getStringExtra(EXTRA_FILTER));
         }
         if (getIntent() != null) {
             long requested = getIntent().getLongExtra(EXTRA_DAY_START, selectedDay);
@@ -79,7 +82,9 @@ public final class StatsActivity extends BaseActivity implements BaseRecordDialo
         adapter = new RecordAdapter(this, this::editItem);
         list.setAdapter(adapter);
         bindViews();
-        filterTabs = new RecordFilterTabs(this, header, activeFilter,
+        ((TextView) findViewById(R.id.filterTitle)).setText(R.string.stats_records_title);
+        ((TextView) findViewById(R.id.filterScopeHint)).setText(R.string.filter_scope_stats);
+        filterTabs = new RecordFilterTabs(this, findViewById(R.id.filterDock), activeFilter,
                 filter -> onFilterChanged(filter));
         bindActions();
         renderDate();
@@ -97,7 +102,7 @@ public final class StatsActivity extends BaseActivity implements BaseRecordDialo
         stoolDetail = (TextView) header.findViewById(R.id.stoolDetail);
         sleepHeadline = (TextView) header.findViewById(R.id.sleepHeadline);
         sleepDetail = (TextView) header.findViewById(R.id.sleepDetail);
-        statsEmpty = (TextView) header.findViewById(R.id.statsEmpty);
+        statsEmpty = (TextView) findViewById(R.id.statsEmpty);
     }
 
     private void bindActions() {
@@ -187,13 +192,13 @@ public final class StatsActivity extends BaseActivity implements BaseRecordDialo
     private void onFilterChanged(RecordFilter filter) {
         activeFilter = filter;
         renderTimeline();
-        list.setSelectionFromTop(0, 0);
     }
 
     private void renderTimeline() {
         if (dayData == null) return;
         List<TimelineItem> visible = activeFilter.apply(allTimelineItems);
         adapter.setData(visible, dayData.dayEnd);
+        filterTabs.setCounts(RecordFilter.counts(allTimelineItems));
         if (!visible.isEmpty()) {
             statsEmpty.setVisibility(View.GONE);
             return;
@@ -218,7 +223,7 @@ public final class StatsActivity extends BaseActivity implements BaseRecordDialo
                 lines.add("亲喂 " + f.directCount + " 次" + (f.directUnmeasured > 0
                         ? "，其中 " + f.directUnmeasured + " 次未记录奶量（不按 0 ml 计入合计）" : ""));
             }
-            lines.add("合计只累加明确填写的奶量；另有 " + f.unmeasuredCount + " 次未计量。");
+            lines.add("合计只累加明确填写的奶量；另有 " + f.unmeasuredCount + " 次奶量未记录。");
             feedDetail.setText(RecordText.join("\n", lines));
         }
 
@@ -250,14 +255,14 @@ public final class StatsActivity extends BaseActivity implements BaseRecordDialo
 
     private String distribution(int[] levels) {
         return "少 " + levels[1] + " · 中 " + levels[2] + " · 多 " + levels[3]
-                + " · 未记录量 " + levels[0]
+                + " · 未记录量级 " + levels[0]
                 + "\n少/中/多是量级，单位是“次”，不是毫升或克。";
     }
 
     private String stoolDistribution(DailySummary.Diaper d) {
         String colors = RecordText.stoolColorDetail(d.stoolColorCounts);
         return "少 " + d.stoolLevels[1] + " · 中 " + d.stoolLevels[2] + " · 多 " + d.stoolLevels[3]
-                + " · 未记录量 " + d.stoolLevels[0]
+                + " · 未记录量级 " + d.stoolLevels[0]
                 + "\n颜色：" + (colors.isEmpty() ? "均未记录" : colors)
                 + "\n少/中/多是量级，单位是“次”，不是毫升或克。";
     }

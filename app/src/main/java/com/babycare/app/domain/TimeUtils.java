@@ -85,6 +85,22 @@ public final class TimeUtils {
         return hours + "小时" + rest + "分";
     }
 
+    /** Factual elapsed time: "刚刚", "5 分钟前", "2 小时 15 分前", "3 天 2 小时前". */
+    public static String relativeAgo(long past, long now) {
+        long diff = Math.max(0, now - past);
+        long minutes = diff / MINUTE_MS;
+        if (minutes < 1) return "刚刚";
+        if (minutes < 60) return minutes + " 分钟前";
+        long hours = minutes / 60;
+        if (hours < 24) {
+            long rest = minutes % 60;
+            return rest == 0 ? hours + " 小时前" : hours + " 小时 " + rest + " 分前";
+        }
+        long days = hours / 24;
+        long restHours = hours % 24;
+        return restHours == 0 ? days + " 天前" : days + " 天 " + restHours + " 小时前";
+    }
+
     public static long minuteFloor(long millis) {
         return millis - (millis % MINUTE_MS);
     }

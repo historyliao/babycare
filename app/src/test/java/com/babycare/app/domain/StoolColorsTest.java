@@ -22,8 +22,7 @@ public class StoolColorsTest {
         assertNull(StoolColors.codeAt(0));
         assertNull(StoolColors.codeAt(StoolColors.count() + 1));
         assertEquals("未记录", StoolColors.labelAt(0));
-        assertEquals("未记", StoolColors.shortLabelAt(0));
+        assertEquals("未记录", StoolColors.shortLabelAt(0));
         assertEquals("灰白色", StoolColors.labelAt(StoolColors.indexOf(StoolColors.PALE)));
     }
 }
-

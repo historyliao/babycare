@@ -15,6 +15,8 @@ public final class RecordViews {
 
     public static void bind(Context context, View root, TimelineItem item, long dayEnd) {
         ((TextView) root.findViewById(R.id.recordTime)).setText(TimeUtils.time(item.displayStart));
+        root.setBackgroundTintList(ColorStateList.valueOf(ThemeManager.color(context,
+                item.ongoing ? R.attr.accentSoft : R.attr.cardBg)));
         root.findViewById(R.id.recordMarker).setBackgroundTintList(ColorStateList.valueOf(
                 ThemeManager.color(context, RecordText.accentAttr(item))));
         String title = RecordText.title(item);
@@ -30,4 +32,3 @@ public final class RecordViews {
         root.setContentDescription(title + "，" + subtitle);
     }
 }
-

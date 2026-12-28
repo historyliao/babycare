@@ -47,7 +47,6 @@ public final class StoolColors {
     }
 
     public static String shortLabelAt(int index) {
-        return index >= 1 && index <= SHORT_LABELS.length ? SHORT_LABELS[index - 1] : "未记";
+        return index >= 1 && index <= SHORT_LABELS.length ? SHORT_LABELS[index - 1] : "未记录";
     }
 }
-

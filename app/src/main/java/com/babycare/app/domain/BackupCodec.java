@@ -2,6 +2,7 @@ package com.babycare.app.domain;
 
 import com.babycare.app.model.DiaperRecord;
 import com.babycare.app.model.FeedingRecord;
+import com.babycare.app.model.GrowthRecord;
 import com.babycare.app.model.SleepRecord;
 
 import org.json.JSONArray;
@@ -17,8 +18,8 @@ import java.util.Set;
 
 /** Converts the complete local data set to and from a strict, versioned JSON format. */
 public final class BackupCodec {
-    public static final int SCHEMA_VERSION = 2;
-    private static final int LEGACY_SCHEMA_VERSION = 1;
+    public static final int SCHEMA_VERSION = 3;
+    private static final int FIRST_SUPPORTED_VERSION = 1;
     private static final String APP_ID = "BabyCare";
     private static final long EARLIEST_TIME = 946684800000L; // 2000-01-01T00:00:00Z
     private static final long FUTURE_SLACK_MS = 5 * 60_000L;
@@ -80,6 +81,19 @@ public final class BackupCodec {
                 sleeps.put(o);
             }
             root.put("sleep", sleeps);
+
+            JSONArray growth = new JSONArray();
+            for (GrowthRecord g : data.growth) {
+                JSONObject o = new JSONObject();
+                o.put("id", g.id);
+                o.put("measuredAt", g.measuredAt);
+                o.put("heightMm", g.heightMm == null ? JSONObject.NULL : g.heightMm);
+                o.put("weightG", g.weightG == null ? JSONObject.NULL : g.weightG);
+                o.put("createdAt", g.createdAt);
+                o.put("updatedAt", g.updatedAt);
+                growth.put(o);
+            }
+            root.put("growth", growth);
             return root.toString(2);
         } catch (JSONException e) {
             throw new BackupException("无法生成备份文件。", e);
@@ -99,7 +113,7 @@ public final class BackupCodec {
             throw new BackupException("这不是宝宝护理的备份文件。");
         }
         long version = requireLong(root, "schemaVersion", "备份文件");
-        if (version != LEGACY_SCHEMA_VERSION && version != SCHEMA_VERSION) {
+        if (version < FIRST_SUPPORTED_VERSION || version > SCHEMA_VERSION) {
             throw new BackupException("备份格式版本不受支持（版本 " + version + "）。");
         }
         long exportedAt = requireLong(root, "exportedAt", "备份文件");
@@ -112,6 +126,9 @@ public final class BackupCodec {
         readFeedings(requireArray(root, "feeding", "备份文件"), now, out.feedings);
         readDiapers(requireArray(root, "diaper", "备份文件"), now, (int) version, out.diapers);
         readSleeps(requireArray(root, "sleep", "备份文件"), now, out.sleeps);
+        if (version >= 3) {
+            readGrowth(requireArray(root, "growth", "备份文件"), now, out.growth);
+        }
         return out;
     }
 
@@ -215,6 +232,30 @@ public final class BackupCodec {
                 throw new BackupException("睡眠记录存在重叠，或有多段进行中的睡眠，无法导入。");
             }
             previousEnd = s.endAt == null ? Long.MAX_VALUE : s.endAt;
+        }
+    }
+
+    private static void readGrowth(JSONArray array, long now, List<GrowthRecord> out)
+            throws BackupException {
+        checkArraySize(array, "身高体重");
+        Set<Long> ids = new HashSet<>();
+        for (int i = 0; i < array.length(); i++) {
+            String where = "第 " + (i + 1) + " 条身高体重记录";
+            JSONObject o = requireArrayObject(array, i, where);
+            GrowthRecord g = new GrowthRecord();
+            g.id = requireId(o, where, ids);
+            g.measuredAt = requireTime(requireLong(o, "measuredAt", where), now, where);
+            g.heightMm = optionalInteger(o, "heightMm", where,
+                    GrowthUnits.MIN_HEIGHT_MM, GrowthUnits.MAX_HEIGHT_MM);
+            g.weightG = optionalInteger(o, "weightG", where,
+                    GrowthUnits.MIN_WEIGHT_G, GrowthUnits.MAX_WEIGHT_G);
+            if (g.heightMm == null && g.weightG == null) {
+                throw new BackupException(where + "至少需要身高或体重中的一项。");
+            }
+            g.createdAt = requireTime(requireLong(o, "createdAt", where), now, where);
+            g.updatedAt = requireTime(requireLong(o, "updatedAt", where), now, where);
+            if (g.updatedAt < g.createdAt) throw new BackupException(where + "的修改时间早于创建时间。");
+            out.add(g);
         }
     }
 

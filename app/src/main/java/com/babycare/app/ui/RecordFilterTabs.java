@@ -17,8 +17,10 @@ public final class RecordFilterTabs {
     private final Activity activity;
     private final Button[] buttons = new Button[RecordFilter.values().length];
     private final RecordFilter[] filters = RecordFilter.values();
+    private final String[] baseLabels = new String[RecordFilter.values().length];
     private final Listener listener;
     private RecordFilter selected;
+    private int[] counts;
 
     public RecordFilterTabs(Activity activity, View root, RecordFilter initial, Listener listener) {
         this.activity = activity;
@@ -29,8 +31,16 @@ public final class RecordFilterTabs {
             final RecordFilter filter = filters[i];
             Button button = (Button) root.findViewById(ids[i]);
             buttons[i] = button;
+            baseLabels[i] = String.valueOf(button.getText());
             button.setOnClickListener(v -> choose(filter));
         }
+        applySelection();
+    }
+
+    /** Counts are indexed by {@link RecordFilter#ordinal()}. */
+    public void setCounts(int[] newCounts) {
+        if (newCounts == null || newCounts.length < RecordFilter.values().length) return;
+        counts = newCounts.clone();
         applySelection();
     }
 
@@ -52,8 +62,11 @@ public final class RecordFilterTabs {
             button.setSelected(active);
             button.setBackgroundTintList(ColorStateList.valueOf(active ? selectedBg : normalBg));
             button.setTextColor(active ? selectedText : normalText);
-            button.setContentDescription(button.getText() + (active ? "，已选中，只筛选下方列表" : "，筛选下方列表"));
+            String label = counts == null ? baseLabels[i]
+                    : activity.getString(R.string.filter_with_count, baseLabels[i], counts[i]);
+            button.setText(label);
+            button.setContentDescription(activity.getString(active
+                    ? R.string.filter_description_selected : R.string.filter_description, label));
         }
     }
 }
-

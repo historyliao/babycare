@@ -80,9 +80,14 @@ public abstract class BaseRecordDialog extends Dialog {
     }
 
     protected void confirmDelete(final Async.Task<Void> deleteTask, final View deleteButton) {
+        confirmDelete(deleteTask, deleteButton, R.string.delete_message);
+    }
+
+    protected void confirmDelete(final Async.Task<Void> deleteTask, final View deleteButton,
+                                 int messageRes) {
         new AlertDialog.Builder(activity)
                 .setTitle(R.string.delete_title)
-                .setMessage(R.string.delete_message)
+                .setMessage(messageRes)
                 .setNegativeButton(R.string.cancel, null)
                 .setPositiveButton(R.string.delete, new DialogInterface.OnClickListener() {
                     @Override
@@ -126,4 +131,3 @@ public abstract class BaseRecordDialog extends Dialog {
         }
     }
 }
-

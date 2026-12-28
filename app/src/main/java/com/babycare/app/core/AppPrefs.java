@@ -9,6 +9,8 @@ public final class AppPrefs {
     private static final String KEY_NIGHT = "night_mode";
     private static final String KEY_LAST_METHOD = "last_feeding_method";
     private static final String KEY_LAST_BOTTLE_AMOUNT = "last_bottle_amount";
+    private static final String KEY_LAST_BACKUP_AT = "last_backup_at";
+    private static final String KEY_BACKUP_SNOOZE_UNTIL = "backup_snooze_until";
 
     private AppPrefs() {}
 
@@ -39,5 +41,22 @@ public final class AppPrefs {
     public static void setLastBottleAmount(Context context, int amount) {
         prefs(context).edit().putInt(KEY_LAST_BOTTLE_AMOUNT, amount).apply();
     }
-}
 
+    public static long lastBackupAt(Context context) {
+        return prefs(context).getLong(KEY_LAST_BACKUP_AT, 0L);
+    }
+
+    public static void recordBackup(Context context, long at) {
+        prefs(context).edit().putLong(KEY_LAST_BACKUP_AT, at)
+                .putLong(KEY_BACKUP_SNOOZE_UNTIL, 0L).apply();
+    }
+
+    public static long backupSnoozedUntil(Context context) {
+        return prefs(context).getLong(KEY_BACKUP_SNOOZE_UNTIL, 0L);
+    }
+
+    public static void snoozeBackupReminder(Context context, long now) {
+        prefs(context).edit().putLong(KEY_BACKUP_SNOOZE_UNTIL,
+                now + com.babycare.app.domain.BackupPolicy.SNOOZE_MS).apply();
+    }
+}

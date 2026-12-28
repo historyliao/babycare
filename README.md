@@ -2,7 +2,7 @@
 
 面向 **魅族 MX5（Android 5.1 / API 22 / Flyme 6.3.5.0A）** 的离线婴儿护理日志。使用原生 Java + XML View，没有运行时第三方依赖、没有账号、没有联网权限。
 
-当前交付版本：**v0.3.0**。安装包在 [dist/babycare-v0.3.0.apk](dist/babycare-v0.3.0.apk)。
+当前交付版本：**v0.4.0**。安装包在 [dist/babycare-v0.4.0.apk](dist/babycare-v0.4.0.apk)。
 
 > 已在 **实体 MX5 / Android 5.1 / Flyme 6.3.5.0A** 上安装并完成核心流程验收，包括三类记录、Flyme 时间选择器、夜间模式、文件选择器导出、清空后的备份恢复，以及强杀应用后的数据与进行中睡眠保留。另有 Android 5.1.1 模拟器上的跨午夜样本和删改回归。详见[验证记录](docs/VERIFICATION.md)。
 
@@ -10,13 +10,19 @@ v0.2.0 新增**大便颜色**：可选黄色、绿色、棕色、黑色、红色
 
 v0.3.0 新增**列表筛选**：今日时间线与统计页明细均可在“全部 / 吃奶 / 大小便 / 睡眠”四列间切换。“全部”是每次启动的默认选项，按时间倒序展示；“大小便”同时包含小便、大便及混合尿布。筛选只作用于下方列表，不改变上方全天汇总、底部分类记录或进行中的睡眠提示。
 
+v0.4.0 做了产品体验重排，并新增**身高体重记录**：今天页改为单行紧凑汇总 + “上次吃奶 / 上次尿布 / 当前睡眠”最近条；四列筛选固定在底部并显示条数，筛选后只筛列表；顶栏夜间模式一键切换；点汇总或最近条进入统计时自动带上对应筛选；摘要文案统一为更易读的“未记录 / 少 1 · 中 2”，触控目标不小于 48dp。成长页可记录、编辑、删除身高（cm，1 位小数）和体重（kg，2 位小数），可只填一项；与日常时间线分开，不占四列护理筛选。备份升级为 `schemaVersion: 3` 并兼容 v1/v2；设置页显示上次备份时间，今天页在 7 天未备份时给可“稍后 3 天”的低频提醒。
+
 ## 界面
 
-| 今天（日间） | 今天（夜间） | 前一天：跨夜睡眠 |
-| --- | --- | --- |
-| ![今天日间](docs/screenshots/today-light.png) | ![今天夜间](docs/screenshots/today-night.png) | ![前一天跨夜睡眠](docs/screenshots/previous-day-crossmidnight.png) |
+v0.4.0 界面（实体 MX5）：
 
-更多截图：[吃奶表单](docs/screenshots/feeding-dialog.png) · [尿布表单](docs/screenshots/diaper-dialog.png) · [补录睡眠](docs/screenshots/sleep-dialog.png) · [当日统计](docs/screenshots/stats.png) · [夜间设置](docs/screenshots/settings-night.png)。[实体 MX5 截图](docs/device-screenshots/) 是同一版本在真机上的验收画面（含测试数据）。
+| 今天：紧凑概览、最近条、固定筛选 | 夜间模式一键切换且保留筛选 | 进行中的睡眠可筛选 | 统计明细沿用筛选 |
+| --- | --- | --- | --- |
+| ![今天](docs/device-screenshots/today-v040.png) | ![夜间与筛选](docs/device-screenshots/today-v040-night.png) | ![进行中睡眠](docs/device-screenshots/today-v040-ongoing.png) | ![统计](docs/device-screenshots/stats-v040-feeding.png) |
+
+成长与备份（实体 MX5）：[成长空状态](docs/device-screenshots/growth-v040-empty.png) · [记录身高体重表单](docs/device-screenshots/growth-v040-form.png) · [已保存的成长记录（验收时临时数据）](docs/device-screenshots/growth-v040-list.png) · [设置中的数据与备份](docs/device-screenshots/settings-v040-backup.png) · [空筛选状态](docs/device-screenshots/today-v040-diaper-empty.png)
+
+更早的[模拟器截图](docs/screenshots/)与[实体 MX5 截图](docs/device-screenshots/)保留为 v0.1–v0.3 的验收记录。
 
 大便颜色界面（实体 MX5）：[尿布表单与已选颜色](docs/device-screenshots/diaper-color-yellow.png) · [颜色选择器](docs/device-screenshots/stool-color-picker.png) · [夜间选择器](docs/device-screenshots/stool-color-picker-night.png) · [当日颜色统计](docs/device-screenshots/stats-stool-colors.png) · [今日汇总与时间线](docs/device-screenshots/today-stool-colors.png)
 
@@ -26,21 +32,22 @@ v0.3.0 新增**列表筛选**：今日时间线与统计页明细均可在“全
 
 - **吃奶**：亲喂 / 瓶喂；发生时间默认现在；可选奶量（1–2000 ml）和时长（1–1440 分钟）；常用奶量快捷项和上次用量。亲喂不要求填毫升，空奶量一直显示为“未计量”，不会当 0。
 - **尿布**：一次记录可同时包含小便和大便，各选少 / 中 / 多 / 未记录；两类分别计数，一条混合尿布在两类中各计一次。大便还可选填颜色：黄色、绿色、棕色、黑色、红色、灰白色、其他或未记录；选择项带固定色点，颜色不是必填项，未填时始终明确显示“颜色未记录”。
-- **睡眠**：今天没有进行中睡眠时，点“睡觉”直接开始；点“醒了”结束；8 秒内可撤销。可补录任意已结束的睡眠，可修正起止时间或重新标记为仍在睡。睡眠区间不得重叠，最多一段进行中。
+- **睡眠**：今天没有进行中睡眠时，点“睡觉”直接开始；点“醒了”结束；8 秒内可撤销。可补录任意已结束的睡眠，可修正起止时间或重新标记为仍在睡。睡眠区间不得重叠，最多一段进行中。进行中的睡眠现在是时间线里一条高亮记录，也计入“全部”和“睡眠”的筛选条数。
 - **查看与修正**：任意历史日期、日期选择和“回到今天”；时间线点任一条即可修改或确认删除；编辑后汇总立即重算。
-- **每日汇总**：顶部四块显示吃奶、小便、大便、睡眠，大便卡片同时给量级与颜色次数（如“多1 未记2 · 棕1 灰白1”）；“统计”页列出颜色分布，也给出计算说明及计入当天的原始记录，可直接点记录修改。
-- **列表筛选**：当天记录和统计页的明细都有四列按钮：全部、吃奶、大小便、睡眠。“全部”默认按发生时间倒序显示全部事件；点击分类后仅显示该类的记录，仍按时间倒序。没有匹配记录时显示“这个筛选下还没有记录”，不会误显示为空白天。筛选不写入数据库，不改变日汇总；重新启动应用默认回到“全部”。
+- **每日汇总与最近状态**：顶部一行四项紧凑汇总（吃奶、小便、大便、睡眠），“最近”条显示上次吃奶的时间/方式/奶量、上次尿布和当前是正在睡还是醒着多久。两者都是已有记录派生的事实，不做预测或提醒判断。“统计”页保留完整计算说明和计入当天的原始记录。
+- **列表筛选**：当天记录和统计页明细的四列按钮固定在底部，不随列表滚走，并直接显示每列条数（如“全部 3 / 吃奶 1 / 大小便 0 / 睡眠 2”）。“全部”默认按发生时间倒序；筛选只影响下方列表、不改上方全天汇总；没有匹配记录时显示“这个筛选下还没有记录”。今天页点任一汇总格/最近格进入统计会带同类筛选，顶栏“统计”进入“全部”。重新启动默认回到“全部”，夜间重绘等界面重建会保留当前筛选。
 - **跨午夜**：按本地自然日 00:00–24:00 切片计算睡眠。22:00–07:00 会拆成当天 2 小时 + 次日 7 小时，合计不重不漏；进行中的睡眠计入已睡时间并标“进行中”。
-- **夜间模式**：独立于系统版本的手动切换，纯黑背景与暖色文字；状态保存在本机。
-- **离线备份**：通过系统文件选择器导出带版本号的完整 JSON（当前 `schemaVersion: 2`，大便记录新增 `stoolColor` 字段）；恢复前校验格式、版本、字段、ID、时间、颜色取值及睡眠重叠，并先自动保存一份恢复前副本（位于应用专属外部目录 `Android/data/com.babycare.app/files/backups/`，不可用时退到应用内部目录）。v0.1.x 的 `schemaVersion: 1` 备份仍可恢复，旧大便记录的颜色自动为“未记录”。
+- **身高体重 / 成长**：顶栏“成长”进入独立页面；一次测量可只记身高、只记体重或两者都记（至少一项）。身高显示为 cm（内部毫米，最多 1 位小数），体重显示为 kg（内部克，最多 2 位小数）；历史按测量时间从新到旧，点记录可编辑、确认删除。目前不显示生长曲线、百分位或正常/异常判断，也不混入当天喂养时间线。
+- **夜间模式**：今天页顶栏的月亮/太阳按钮一步切换，设置页开关仍可用；纯黑背景、暖色文字，状态保存在本机。切换引起页面重建时保留当前筛选。
+- **离线备份与提醒**：通过系统文件选择器导出带版本号的完整 JSON（当前 `schemaVersion: 3`，含 `growth`；v2 的 `stoolColor` 与 v1/v2 备份均可导入）。恢复前校验格式、版本、字段、ID、时间、颜色、成长数值及睡眠重叠，并先自动保存恢复前副本（位于应用专属外部目录 `Android/data/com.babycare.app/files/backups/`，不可用时退到内部目录）。设置页显示最近一次导出时间与身高体重条数；今天页有数据且 7 天未导出时显示“还没有备份 / 已 N 天未备份”的轻量卡片，可点“去备份”或“稍后”静默 3 天；导出成功后自动消失。
 - **隐私**：清单中没有 `uses-permission`；`allowBackup=false`；不包含联网、统计或广告代码。卸载前请先导出备份。
 
 ## 安装到 MX5
 
-1. 把 [APK](dist/babycare-v0.3.0.apk) 拷贝到手机存储，用文件管理器点开并允许本次安装；或打开 USB 调试后用电脑执行：
+1. 把 [APK](dist/babycare-v0.4.0.apk) 拷贝到手机存储，用文件管理器点开并允许本次安装；或打开 USB 调试后用电脑执行：
 
    ```bash
-   adb install -r babycare-v0.3.0.apk
+   adb install -r babycare-v0.4.0.apk
    ```
 
    如果电脑安装返回 `INSTALL_FAILED_USER_RESTRICTED`，这是 Flyme 的额外限制：进入 **手机管家 → 权限管理 → USB 安装管理**，把“宝宝护理”从“询问”改为“允许”即可。总开关可以保持开启；安装后如需收紧权限，可改回“询问”。
@@ -51,7 +58,7 @@ v0.3.0 新增**列表筛选**：今日时间线与统计页明细均可在“全
 APK SHA-256（也见 [SHA256SUMS.txt](dist/SHA256SUMS.txt)）：
 
 ```text
-b3b6f5d9238344084b5ced3f4311fb69d3ee166e7bb6d7de88d3e6e9f4337996  babycare-v0.3.0.apk
+fc8cc7b4e36ee71eabf1bbe737840255e4e0964cc04faed0ad6e2b08cf49d7cf  babycare-v0.4.0.apk
 ```
 
 ## 日统计口径
@@ -74,22 +81,22 @@ b3b6f5d9238344084b5ced3f4311fb69d3ee166e7bb6d7de88d3e6e9f4337996  babycare-v0.3.
 ```
 
 - `minSdk 22` / `targetSdk 28` / `compileSdk 35`，源代码与产物均为 Java 8 兼容。
-- 没有 AndroidX、Compose、Room、WebView、Flutter 或运行时第三方依赖；安装包约 104 KB。
+- 没有 AndroidX、Compose、Room、WebView、Flutter 或运行时第三方依赖；安装包约 122 KB。
 - 签名：APK 同时带 v1 与 v2 签名，证书 SHA-256 为 `3d2ff627fbb1f33ee1b73af24feb4fe63dd7a279db3f770ee7941b412c3b538c`。发布密钥仅用于本地安装，相关文件已加入 `.gitignore`。
 - 若缺少 `keystore.properties`，`assembleRelease` 仍可生成未签名包；要产出可覆盖升级的签名包需保留并传入原密钥。
 - 本机临时工具链位于已忽略的 `.toolchain/`；`local.properties` 和它都是机器相关文件。
 
-自动检查结果：**36 个 JVM 单元测试全部通过，Lint 0 errors**；没有 API 级别兼容性告警。88 条 warning 属于中文界面硬编码、旧系统不要求 RTL、竖屏锁定等提示。数据库结构仍是 v2（沿用大便颜色迁移），筛选纯属界面/内存过滤，不改表结构，也不改备份 schema（仍为 2）。v0.3.0 已在 MX5 上以 v0.2.0 → v0.3.0 覆盖安装验证，保留了设备上已有的 1 条吃奶和 2 条睡眠记录。完整的手工验证与剩余边界见 [docs/VERIFICATION.md](docs/VERIFICATION.md)。
+自动检查结果：**48 个 JVM 单元测试全部通过，Lint 0 errors**；没有 API 级别兼容性告警。102 条 warning 属于中文界面硬编码、旧系统不要求 RTL、竖屏锁定等提示。数据库升级到 v3（新增 `growth` 表），备份 schema 3；v0.1/v0.2/v0.3 数据原地迁移，旧备份仍可读取。v0.4.0 已在 MX5 上以 v0.3.0 → v0.4.0 覆盖安装验证，保留了设备上已有的 1 条吃奶和 2 条睡眠记录。完整的手工验证与剩余边界见 [docs/VERIFICATION.md](docs/VERIFICATION.md)。
 
 ## 项目结构
 
 ```text
 app/src/main/java/com/babycare/app/
   core/        Async、SharedPreferences
-  model/       吃奶、尿布、睡眠记录
-  domain/      时间、日汇总、时间线、备份编解码
+  model/       吃奶、尿布、睡眠、身高体重记录
+  domain/      时间、日汇总、时间线、筛选、成长单位、备份编解码、备份提醒策略
   data/        SQLite schema 与唯一写入口 CareRepository
-  ui/          Activity、表单 Dialog、适配器和主题
+  ui/          Activity、表单 Dialog、适配器和主题（含 Today、Stats、Growth、Settings）
 app/src/test/  无 Android 依赖的规则与备份格式测试
 docs/          截图、验证记录和调试架构图
 dist/          已签名 APK 与 SHA-256

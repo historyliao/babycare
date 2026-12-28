@@ -1,1 +1,1 @@
-b3b6f5d9238344084b5ced3f4311fb69d3ee166e7bb6d7de88d3e6e9f4337996  babycare-v0.3.0.apk
+fc8cc7b4e36ee71eabf1bbe737840255e4e0964cc04faed0ad6e2b08cf49d7cf  babycare-v0.4.0.apk

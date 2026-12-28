@@ -2,6 +2,7 @@ package com.babycare.app.domain;
 
 import com.babycare.app.model.DiaperRecord;
 import com.babycare.app.model.FeedingRecord;
+import com.babycare.app.model.GrowthRecord;
 import com.babycare.app.model.SleepRecord;
 
 import org.json.JSONArray;
@@ -53,6 +54,17 @@ public class BackupCodecTest {
         return s;
     }
 
+    private static GrowthRecord growth(long id, Integer heightMm, Integer weightG) {
+        GrowthRecord g = new GrowthRecord();
+        g.id = id;
+        g.measuredAt = T - id * 60_000L;
+        g.heightMm = heightMm;
+        g.weightG = weightG;
+        g.createdAt = g.measuredAt;
+        g.updatedAt = T;
+        return g;
+    }
+
     private static BackupData sample() {
         BackupData b = new BackupData();
         b.nightMode = true;
@@ -66,6 +78,8 @@ public class BackupCodecTest {
         b.diapers.add(stoolOnly);
         b.sleeps.add(sleep(1, T - 7_200_000L, T - 3_600_000L));
         b.sleeps.add(sleep(2, T - 1_800_000L, null));
+        b.growth.add(growth(1, 525, 4250));
+        b.growth.add(growth(2, null, 100));
         return b;
     }
 
@@ -115,6 +129,14 @@ public class BackupCodecTest {
         assertEquals(2, out.sleeps.size());
         assertNull(out.sleeps.get(1).endAt);
         assertTrue(out.sleeps.get(1).isOngoing());
+        assertEquals(2, out.growth.size());
+        GrowthRecord growth = out.growth.get(0);
+        assertEquals(1L, growth.id);
+        assertEquals(525, (int) growth.heightMm);
+        assertEquals(4250, (int) growth.weightG);
+        GrowthRecord weightOnly = out.growth.get(1);
+        assertNull(weightOnly.heightMm);
+        assertEquals(100, (int) weightOnly.weightG);
         assertEquals(original.totalRecords(), out.totalRecords());
         assertEquals(JSONObject.NULL, new JSONObject(json).getJSONArray("feeding")
                 .getJSONObject(1).get("amountMl"));
@@ -129,7 +151,7 @@ public class BackupCodecTest {
         r.put("app", "Other");
         expectFailure(r.toString());
         r = root();
-        r.put("schemaVersion", 3);
+        r.put("schemaVersion", 4);
         expectFailure(r.toString());
         r = root();
         r.remove("settings");
@@ -247,11 +269,14 @@ public class BackupCodecTest {
     @Test
     public void encodingIsReadableAndContainsSchemaVersion() throws Exception {
         JSONObject root = root();
-        assertEquals(2, root.getInt("schemaVersion"));
+        assertEquals(3, root.getInt("schemaVersion"));
         assertEquals("BabyCare", root.getString("app"));
         assertEquals(NOW, root.getLong("exportedAt"));
         assertTrue(root.getJSONArray("sleep").getJSONObject(1).isNull("endAt"));
         assertEquals("yellow", root.getJSONArray("diaper").getJSONObject(0).getString("stoolColor"));
+        assertEquals(525, root.getJSONArray("growth").getJSONObject(0).getInt("heightMm"));
+        assertEquals(4250, root.getJSONArray("growth").getJSONObject(0).getInt("weightG"));
+        assertTrue(root.getJSONArray("growth").getJSONObject(1).isNull("heightMm"));
         assertTrue(root.toString(2).length() >= root.toString().length());
     }
 
@@ -266,6 +291,7 @@ public class BackupCodecTest {
     public void legacyVersionOneBackupStillImportsWithColourUnrecorded() throws Exception {
         JSONObject r = root();
         r.put("schemaVersion", 1);
+        r.remove("growth");
         JSONArray diapers = r.getJSONArray("diaper");
         for (int i = 0; i < diapers.length(); i++) {
             diapers.getJSONObject(i).remove("stoolColor");
@@ -275,5 +301,47 @@ public class BackupCodecTest {
         assertNull(out.diapers.get(0).stoolColor);
         assertNull(out.diapers.get(1).stoolColor);
         assertEquals(3, (int) out.diapers.get(0).stoolLevel);
+        assertTrue(out.growth.isEmpty());
+    }
+
+    @Test
+    public void versionTwoBackupStillImportsWithEmptyGrowthList() throws Exception {
+        JSONObject r = root();
+        r.put("schemaVersion", 2);
+        r.remove("growth");
+        BackupData out = decode(r.toString());
+        assertEquals(2, out.feedings.size());
+        assertEquals(StoolColors.YELLOW, out.diapers.get(0).stoolColor);
+        assertTrue(out.growth.isEmpty());
+    }
+
+    @Test
+    public void versionThreeRequiresGrowthArrayAndValidMeasurementValues() throws Exception {
+        JSONObject r = root();
+        r.remove("growth");
+        expectFailure(r.toString());
+
+        r = root();
+        r.getJSONArray("growth").getJSONObject(0).put("heightMm", 199);
+        expectFailure(r.toString());
+
+        r = root();
+        r.getJSONArray("growth").getJSONObject(0).put("weightG", 500001);
+        expectFailure(r.toString());
+
+        r = root();
+        r.getJSONArray("growth").getJSONObject(0).put("heightMm", "525");
+        expectFailure(r.toString());
+
+        r = root();
+        JSONObject empty = new JSONObject();
+        empty.put("id", 9);
+        empty.put("measuredAt", T);
+        empty.put("heightMm", JSONObject.NULL);
+        empty.put("weightG", JSONObject.NULL);
+        empty.put("createdAt", T);
+        empty.put("updatedAt", T);
+        r.getJSONArray("growth").put(empty);
+        expectFailure(r.toString());
     }
 }

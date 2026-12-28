@@ -88,5 +88,20 @@
         android:paddingRight="16dp"
         android:paddingBottom="14dp"
         android:scrollbarStyle="outsideOverlay" />
-</LinearLayout>
 
+    <TextView
+        android:id="@+id/statsEmpty"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginLeft="16dp"
+        android:layout_marginTop="8dp"
+        android:layout_marginRight="16dp"
+        android:layout_marginBottom="6dp"
+        android:gravity="center"
+        android:text="@string/stats_records_empty"
+        android:textColor="?attr/textSecondary"
+        android:textSize="15sp"
+        android:visibility="gone" />
+
+    <include layout="@layout/view_filter_dock" />
+</LinearLayout>

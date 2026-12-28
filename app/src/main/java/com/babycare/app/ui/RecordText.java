@@ -51,18 +51,19 @@ public final class RecordText {
         if (d.hasUrine) parts.add("小便 " + levelText(d.urineLevel));
         if (d.hasStool) {
             parts.add("大便 " + levelText(d.stoolLevel) + " · "
-                    + (d.stoolColor == null ? "颜色未记" : StoolColors.label(d.stoolColor)));
+                    + (d.stoolColor == null ? "颜色未记录" : StoolColors.label(d.stoolColor)));
         }
         return join(" · ", parts);
     }
 
-    /** Compact colour counts for the summary card; unrecorded colours are omitted. */
+    /** Compact colour counts for the summary card; unrecorded colours are kept visible. */
     public static String shortStoolColors(int[] counts) {
         List<String> parts = new ArrayList<>();
         for (int i = 1; i < counts.length; i++) {
-            if (counts[i] > 0) parts.add(StoolColors.shortLabelAt(i) + counts[i]);
+            if (counts[i] > 0) parts.add(StoolColors.shortLabelAt(i) + " " + counts[i]);
         }
-        return join(" ", parts);
+        if (counts.length > 0 && counts[0] > 0) parts.add("未记录 " + counts[0]);
+        return join(" · ", parts);
     }
 
     /** Full colour distribution for the statistics detail card. */

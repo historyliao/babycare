@@ -54,9 +54,9 @@ public class RecordTextTest {
         d.hasUrine = true;
         d.hasStool = true;
         d.urineLevel = 1;
-        assertEquals("小便 少 · 大便 量未记录 · 颜色未记", RecordText.diaperText(d));
+        assertEquals("小便 少 · 大便 量未记录 · 颜色未记录", RecordText.diaperText(d));
         d.hasUrine = false;
-        assertEquals("大便 量未记录 · 颜色未记", RecordText.diaperText(d));
+        assertEquals("大便 量未记录 · 颜色未记录", RecordText.diaperText(d));
         d.stoolLevel = 3;
         d.stoolColor = StoolColors.YELLOW;
         assertEquals("大便 多 · 黄色", RecordText.diaperText(d));
@@ -68,7 +68,7 @@ public class RecordTextTest {
         counts[0] = 1;
         counts[StoolColors.indexOf(StoolColors.YELLOW)] = 2;
         counts[StoolColors.indexOf(StoolColors.PALE)] = 1;
-        assertEquals("黄2 灰白1", RecordText.shortStoolColors(counts));
+        assertEquals("黄 2 · 灰白 1 · 未记录 1", RecordText.shortStoolColors(counts));
         assertEquals("黄色 2 · 灰白色 1 · 未记录 1", RecordText.stoolColorDetail(counts));
         assertEquals("未记录 1", RecordText.stoolColorDetail(new int[]{1, 0, 0, 0, 0, 0, 0, 0}));
     }
