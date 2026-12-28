@@ -6,7 +6,7 @@ public final class GrowthRecord {
     public long measuredAt;
     /** Millimetres, displayed as centimetres with at most one decimal place. */
     public Integer heightMm;
-    /** Grams, displayed as kilograms with up to two decimal places. */
+    /** Grams; the UI accepts and displays jin (1 jin = 500 grams) with up to two decimals. */
     public Integer weightG;
     public long createdAt;
     public long updatedAt;
@@ -22,4 +22,3 @@ public final class GrowthRecord {
         return out;
     }
 }
-

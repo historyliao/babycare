@@ -76,8 +76,8 @@
     <string name="label_measured_at">测量时间</string>
     <string name="label_height">身高（cm，可不填）</string>
     <string name="hint_height">例如 52.5</string>
-    <string name="label_weight">体重（kg，可不填）</string>
-    <string name="hint_weight">例如 4.25</string>
+    <string name="label_weight">体重（斤，可不填）</string>
+    <string name="hint_weight">例如 8.5</string>
     <string name="growth_help">至少填写一项；只记身高或只记体重也可以。</string>
     <string name="growth_required">请至少填写身高或体重。</string>
     <string name="growth_delete_message">删除后无法恢复。</string>

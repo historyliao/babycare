@@ -13,8 +13,10 @@ public class GrowthUnitsTest {
     public void parsesExactCentimetresAndGrams() {
         assertEquals(525, (int) GrowthUnits.parseHeightMm("52.5"));
         assertEquals(520, (int) GrowthUnits.parseHeightMm("52"));
-        assertEquals(4250, (int) GrowthUnits.parseWeightG("4.25"));
-        assertEquals(4000, (int) GrowthUnits.parseWeightG("4"));
+        assertEquals(4250, (int) GrowthUnits.parseWeightG("8.5"));
+        assertEquals(4000, (int) GrowthUnits.parseWeightG("8"));
+        assertEquals(4275, (int) GrowthUnits.parseWeightG("8.55"));
+        assertEquals(4050, (int) GrowthUnits.parseWeightG("8,1"));
         assertEquals(525, (int) GrowthUnits.parseHeightMm("52.50"));
         assertEquals(525, (int) GrowthUnits.parseHeightMm(" 52,5 "));
         assertNull(GrowthUnits.parseHeightMm("  "));
@@ -25,8 +27,8 @@ public class GrowthUnitsTest {
     public void acceptsInclusiveRangeBoundaries() {
         assertEquals(200, (int) GrowthUnits.parseHeightMm("20"));
         assertEquals(3000, (int) GrowthUnits.parseHeightMm("300"));
-        assertEquals(100, (int) GrowthUnits.parseWeightG("0.1"));
-        assertEquals(500000, (int) GrowthUnits.parseWeightG("500"));
+        assertEquals(100, (int) GrowthUnits.parseWeightG("0.2"));
+        assertEquals(500000, (int) GrowthUnits.parseWeightG("1000"));
     }
 
     @Test
@@ -36,30 +38,32 @@ public class GrowthUnitsTest {
         expectInvalidHeight("19.9");
         expectInvalidHeight("300.1");
         expectInvalidHeight("-1");
-        expectInvalidWeight("4.255");
-        expectInvalidWeight("0.09");
-        expectInvalidWeight("500.01");
-        expectInvalidWeight("4 kg");
+        expectInvalidWeight("8.555");
+        expectInvalidWeight("0.19");
+        expectInvalidWeight("1000.01");
+        expectInvalidWeight("8 斤");
     }
 
     @Test
     public void formatsWithoutFakePrecisionAndBuildsAReadableSummary() {
         assertEquals("52.5 cm", GrowthUnits.heightText(525));
         assertEquals("52 cm", GrowthUnits.heightText(520));
-        assertEquals("4.25 kg", GrowthUnits.weightText(4250));
-        assertEquals("0.1 kg", GrowthUnits.weightText(100));
+        assertEquals("8.5 斤", GrowthUnits.weightText(4250));
+        assertEquals("0.2 斤", GrowthUnits.weightText(100));
+        assertEquals("8.55 斤", GrowthUnits.weightText(4275));
+        assertEquals("1.22 斤", GrowthUnits.weightText(612));
         assertEquals("52.5", GrowthUnits.heightInput(525));
-        assertEquals("4.25", GrowthUnits.weightInput(4250));
+        assertEquals("8.5", GrowthUnits.weightInput(4250));
 
         GrowthRecord both = new GrowthRecord();
         both.heightMm = 525;
         both.weightG = 4250;
-        assertEquals("身高 52.5 cm · 体重 4.25 kg", GrowthUnits.summary(both));
+        assertEquals("身高 52.5 cm · 体重 8.5 斤", GrowthUnits.summary(both));
         both.weightG = null;
         assertEquals("身高 52.5 cm", GrowthUnits.summary(both));
         both.heightMm = null;
         both.weightG = 100;
-        assertEquals("体重 0.1 kg", GrowthUnits.summary(both));
+        assertEquals("体重 0.2 斤", GrowthUnits.summary(both));
     }
 
     private static void expectInvalidHeight(String text) {
@@ -80,4 +84,3 @@ public class GrowthUnitsTest {
         }
     }
 }
-

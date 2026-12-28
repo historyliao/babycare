@@ -3,6 +3,7 @@ package com.babycare.app.domain;
 import com.babycare.app.model.GrowthRecord;
 
 import java.math.BigDecimal;
+import java.math.RoundingMode;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.regex.Pattern;
@@ -13,8 +14,9 @@ public final class GrowthUnits {
     public static final int MAX_HEIGHT_MM = 3000;
     public static final int MIN_WEIGHT_G = 100;
     public static final int MAX_WEIGHT_G = 500000;
+    public static final int GRAMS_PER_JIN = 500;
     public static final String HEIGHT_RANGE_ERROR = "身高请输入 20–300 cm，最多 1 位小数。";
-    public static final String WEIGHT_RANGE_ERROR = "体重请输入 0.1–500 kg，最多 2 位小数。";
+    public static final String WEIGHT_RANGE_ERROR = "体重请输入 0.2–1000 斤，最多 2 位小数。";
     private static final Pattern DECIMAL = Pattern.compile("\\d+(\\.\\d+)?");
 
     private GrowthUnits() {}
@@ -24,8 +26,26 @@ public final class GrowthUnits {
         return parse(input, 1, 1, MIN_HEIGHT_MM, MAX_HEIGHT_MM, HEIGHT_RANGE_ERROR);
     }
 
+    /** Input is in jin; returns grams for storage. Null means the field was left empty. */
     public static Integer parseWeightG(String input) {
-        return parse(input, 2, 3, MIN_WEIGHT_G, MAX_WEIGHT_G, WEIGHT_RANGE_ERROR);
+        if (input == null) return null;
+        String text = input.trim().replace(',', '.');
+        if (text.isEmpty()) return null;
+        if (!DECIMAL.matcher(text).matches()) throw new IllegalArgumentException(WEIGHT_RANGE_ERROR);
+        try {
+            BigDecimal jin = new BigDecimal(text);
+            if (jin.stripTrailingZeros().scale() > 2) {
+                throw new IllegalArgumentException(WEIGHT_RANGE_ERROR);
+            }
+            int grams = jin.multiply(BigDecimal.valueOf(GRAMS_PER_JIN))
+                    .stripTrailingZeros().intValueExact();
+            if (grams < MIN_WEIGHT_G || grams > MAX_WEIGHT_G) {
+                throw new IllegalArgumentException(WEIGHT_RANGE_ERROR);
+            }
+            return grams;
+        } catch (ArithmeticException | NumberFormatException e) {
+            throw new IllegalArgumentException(WEIGHT_RANGE_ERROR);
+        }
     }
 
     private static Integer parse(String input, int maxScale, int scaleShift,
@@ -55,7 +75,7 @@ public final class GrowthUnits {
 
     public static String weightText(Integer weightG) {
         if (weightG == null) return "";
-        return decimal(weightG, 3) + " kg";
+        return jinText(weightG) + " 斤";
     }
 
     public static String heightInput(Integer heightMm) {
@@ -63,7 +83,14 @@ public final class GrowthUnits {
     }
 
     public static String weightInput(Integer weightG) {
-        return weightG == null ? "" : decimal(weightG, 3);
+        return weightG == null ? "" : jinText(weightG);
+    }
+
+    /** Stored grams shown in jin, rounded only when an older imported value is not a 0.01-jin step. */
+    private static String jinText(int weightG) {
+        return BigDecimal.valueOf(weightG)
+                .divide(BigDecimal.valueOf(GRAMS_PER_JIN), 2, RoundingMode.HALF_UP)
+                .stripTrailingZeros().toPlainString();
     }
 
     private static String decimal(int stored, int scaleShift) {
@@ -71,7 +98,7 @@ public final class GrowthUnits {
                 .stripTrailingZeros().toPlainString();
     }
 
-    /** e.g. "身高 52.5 cm · 体重 4.25 kg" or just the one recorded value. */
+    /** e.g. "身高 52.5 cm · 体重 8.5 斤" or just the one recorded value. */
     public static String summary(GrowthRecord record) {
         List<String> parts = new ArrayList<>();
         if (record.heightMm != null) parts.add("身高 " + heightText(record.heightMm));
