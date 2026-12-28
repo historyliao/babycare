@@ -1,0 +1,103 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <style name="BaseLight" parent="@android:style/Theme.Material.Light.NoActionBar">
+        <item name="android:windowBackground">@color/day_page_bg</item>
+        <item name="android:colorAccent">@color/day_brand</item>
+        <item name="android:colorControlActivated">@color/day_brand</item>
+        <item name="android:colorControlNormal">@color/day_text_secondary</item>
+        <item name="android:textColorPrimary">@color/day_text_primary</item>
+        <item name="android:textColorSecondary">@color/day_text_secondary</item>
+        <item name="android:textColorHint">@color/day_text_hint</item>
+        <item name="android:statusBarColor">@color/day_status_bar</item>
+        <item name="android:navigationBarColor">@color/day_nav_bar</item>
+        <item name="android:windowActionModeOverlay">true</item>
+
+        <item name="pageBg">@color/day_page_bg</item>
+        <item name="cardBg">@color/day_card_bg</item>
+        <item name="pressedBg">@color/day_pressed_bg</item>
+        <item name="sheetBg">@color/day_sheet_bg</item>
+        <item name="textPrimary">@color/day_text_primary</item>
+        <item name="textSecondary">@color/day_text_secondary</item>
+        <item name="textHint">@color/day_text_hint</item>
+        <item name="divider">@color/day_divider</item>
+        <item name="brand">@color/day_brand</item>
+        <item name="onBrand">@color/day_on_brand</item>
+        <item name="buttonBg">@color/day_button_bg</item>
+        <item name="buttonPressedBg">@color/day_button_pressed_bg</item>
+        <item name="buttonText">@color/day_button_text</item>
+        <item name="wakeBg">@color/day_wake_bg</item>
+        <item name="wakePressedBg">@color/day_wake_pressed_bg</item>
+        <item name="onWake">@color/day_on_wake</item>
+        <item name="danger">@color/day_danger</item>
+        <item name="dangerSoft">@color/day_danger_soft</item>
+        <item name="accentSoft">@color/day_accent_soft</item>
+        <item name="fieldBg">@color/day_field_bg</item>
+        <item name="chipBg">@color/day_chip_bg</item>
+        <item name="feedAccent">@color/day_feed_accent</item>
+        <item name="urineAccent">@color/day_urine_accent</item>
+        <item name="stoolAccent">@color/day_stool_accent</item>
+        <item name="sleepAccent">@color/day_sleep_accent</item>
+    </style>
+
+    <style name="BaseDark" parent="@android:style/Theme.Material.NoActionBar">
+        <item name="android:windowBackground">@color/night_page_bg</item>
+        <item name="android:colorAccent">@color/night_brand</item>
+        <item name="android:colorControlActivated">@color/night_brand</item>
+        <item name="android:colorControlNormal">@color/night_text_secondary</item>
+        <item name="android:textColorPrimary">@color/night_text_primary</item>
+        <item name="android:textColorSecondary">@color/night_text_secondary</item>
+        <item name="android:textColorHint">@color/night_text_hint</item>
+        <item name="android:statusBarColor">@color/night_status_bar</item>
+        <item name="android:navigationBarColor">@color/night_nav_bar</item>
+        <item name="android:windowActionModeOverlay">true</item>
+
+        <item name="pageBg">@color/night_page_bg</item>
+        <item name="cardBg">@color/night_card_bg</item>
+        <item name="pressedBg">@color/night_pressed_bg</item>
+        <item name="sheetBg">@color/night_sheet_bg</item>
+        <item name="textPrimary">@color/night_text_primary</item>
+        <item name="textSecondary">@color/night_text_secondary</item>
+        <item name="textHint">@color/night_text_hint</item>
+        <item name="divider">@color/night_divider</item>
+        <item name="brand">@color/night_brand</item>
+        <item name="onBrand">@color/night_on_brand</item>
+        <item name="buttonBg">@color/night_button_bg</item>
+        <item name="buttonPressedBg">@color/night_button_pressed_bg</item>
+        <item name="buttonText">@color/night_button_text</item>
+        <item name="wakeBg">@color/night_wake_bg</item>
+        <item name="wakePressedBg">@color/night_wake_pressed_bg</item>
+        <item name="onWake">@color/night_on_wake</item>
+        <item name="danger">@color/night_danger</item>
+        <item name="dangerSoft">@color/night_danger_soft</item>
+        <item name="accentSoft">@color/night_accent_soft</item>
+        <item name="fieldBg">@color/night_field_bg</item>
+        <item name="chipBg">@color/night_chip_bg</item>
+        <item name="feedAccent">@color/night_feed_accent</item>
+        <item name="urineAccent">@color/night_urine_accent</item>
+        <item name="stoolAccent">@color/night_stool_accent</item>
+        <item name="sleepAccent">@color/night_sleep_accent</item>
+    </style>
+
+    <style name="AppTheme" parent="BaseLight" />
+    <style name="AppTheme.Night" parent="BaseDark" />
+
+    <style name="AppTheme.Dialog" parent="AppTheme">
+        <item name="android:windowIsFloating">true</item>
+        <item name="android:windowBackground">@android:color/transparent</item>
+        <item name="android:backgroundDimEnabled">true</item>
+        <item name="android:backgroundDimAmount">0.6</item>
+        <item name="android:windowNoTitle">true</item>
+        <item name="android:windowSoftInputMode">adjustResize</item>
+        <item name="android:windowAnimationStyle">@android:style/Animation.Dialog</item>
+    </style>
+
+    <style name="AppTheme.Night.Dialog" parent="AppTheme.Night">
+        <item name="android:windowIsFloating">true</item>
+        <item name="android:windowBackground">@android:color/transparent</item>
+        <item name="android:backgroundDimEnabled">true</item>
+        <item name="android:backgroundDimAmount">0.72</item>
+        <item name="android:windowNoTitle">true</item>
+        <item name="android:windowSoftInputMode">adjustResize</item>
+        <item name="android:windowAnimationStyle">@android:style/Animation.Dialog</item>
+    </style>
+</resources>

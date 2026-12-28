@@ -1,0 +1,139 @@
+<?xml version="1.0" encoding="utf-8"?>
+<ScrollView xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:background="@drawable/bg_sheet"
+    android:backgroundTint="?attr/sheetBg"
+    android:fillViewport="true">
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:orientation="vertical"
+        android:paddingLeft="20dp"
+        android:paddingTop="18dp"
+        android:paddingRight="20dp"
+        android:paddingBottom="14dp">
+
+        <TextView
+            android:id="@+id/dialogTitle"
+            style="@style/DialogTitle"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content" />
+
+        <TextView
+            style="@style/SecondaryText"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="8dp"
+            android:text="@string/sleep_explain" />
+
+        <TextView
+            style="@style/FieldLabel"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="16dp"
+            android:text="@string/label_sleep_start" />
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="horizontal">
+
+            <Button
+                android:id="@+id/startDateButton"
+                style="@style/SecondaryButton"
+                android:layout_width="0dp"
+                android:layout_weight="1"
+                android:layout_marginRight="4dp" />
+
+            <Button
+                android:id="@+id/startTimeButton"
+                style="@style/SecondaryButton"
+                android:layout_width="112dp"
+                android:layout_height="48dp"
+                android:layout_marginLeft="4dp" />
+        </LinearLayout>
+
+        <CheckBox
+            android:id="@+id/sleepOngoing"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="8dp"
+            android:minHeight="44dp"
+            android:text="@string/sleep_ongoing"
+            android:textColor="?attr/textPrimary"
+            android:textSize="15sp" />
+
+        <LinearLayout
+            android:id="@+id/endSection"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="vertical">
+
+            <TextView
+                style="@style/FieldLabel"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="8dp"
+                android:text="@string/label_sleep_end" />
+
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:orientation="horizontal">
+
+                <Button
+                    android:id="@+id/endDateButton"
+                    style="@style/SecondaryButton"
+                    android:layout_width="0dp"
+                    android:layout_weight="1"
+                    android:layout_marginRight="4dp" />
+
+                <Button
+                    android:id="@+id/endTimeButton"
+                    style="@style/SecondaryButton"
+                    android:layout_width="112dp"
+                    android:layout_height="48dp"
+                    android:layout_marginLeft="4dp" />
+            </LinearLayout>
+        </LinearLayout>
+
+        <LinearLayout style="@style/DialogActionRow">
+
+            <Button
+                android:id="@+id/btnDelete"
+                style="@style/DangerButton"
+                android:layout_width="wrap_content"
+                android:layout_height="50dp"
+                android:layout_marginRight="6dp"
+                android:text="@string/delete"
+                android:visibility="gone" />
+
+            <Space
+                android:layout_width="0dp"
+                android:layout_height="1dp"
+                android:layout_weight="1" />
+
+            <Button
+                android:id="@+id/btnCancel"
+                style="@style/SecondaryButton"
+                android:layout_width="wrap_content"
+                android:layout_height="50dp"
+                android:minWidth="78dp"
+                android:layout_marginLeft="3dp"
+                android:layout_marginRight="3dp"
+                android:text="@string/cancel" />
+
+            <Button
+                android:id="@+id/btnSave"
+                style="@style/PrimaryButton"
+                android:layout_width="wrap_content"
+                android:layout_height="50dp"
+                android:minWidth="94dp"
+                android:layout_marginLeft="5dp"
+                android:text="@string/save" />
+        </LinearLayout>
+    </LinearLayout>
+</ScrollView>
+

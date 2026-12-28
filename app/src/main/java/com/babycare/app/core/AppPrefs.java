@@ -1,0 +1,43 @@
+package com.babycare.app.core;
+
+import android.content.Context;
+import android.content.SharedPreferences;
+
+/** Small preference store. Nothing here needs a permission or network access. */
+public final class AppPrefs {
+    private static final String NAME = "babycare_settings";
+    private static final String KEY_NIGHT = "night_mode";
+    private static final String KEY_LAST_METHOD = "last_feeding_method";
+    private static final String KEY_LAST_BOTTLE_AMOUNT = "last_bottle_amount";
+
+    private AppPrefs() {}
+
+    private static SharedPreferences prefs(Context context) {
+        return context.getApplicationContext().getSharedPreferences(NAME, Context.MODE_PRIVATE);
+    }
+
+    public static boolean isNight(Context context) {
+        return prefs(context).getBoolean(KEY_NIGHT, false);
+    }
+
+    public static void setNight(Context context, boolean night) {
+        prefs(context).edit().putBoolean(KEY_NIGHT, night).apply();
+    }
+
+    public static String lastFeedingMethod(Context context) {
+        return prefs(context).getString(KEY_LAST_METHOD, "bottle");
+    }
+
+    public static void setLastFeedingMethod(Context context, String method) {
+        prefs(context).edit().putString(KEY_LAST_METHOD, method).apply();
+    }
+
+    public static int lastBottleAmount(Context context) {
+        return prefs(context).getInt(KEY_LAST_BOTTLE_AMOUNT, 0);
+    }
+
+    public static void setLastBottleAmount(Context context, int amount) {
+        prefs(context).edit().putInt(KEY_LAST_BOTTLE_AMOUNT, amount).apply();
+    }
+}
+

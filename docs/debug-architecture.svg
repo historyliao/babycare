@@ -1,0 +1,147 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1600" height="1140" viewBox="0 0 1600 1140">
+  <rect width="1600" height="1140" fill="#F4F7FB"/>
+
+  <!-- Title -->
+  <text x="56" y="68" font-family="Hiragino Sans GB, Heiti SC, sans-serif" font-size="42" font-weight="700" fill="#142338">真机调试：各个部分怎么连起来</text>
+  <text x="58" y="106" font-family="Hiragino Sans GB, Heiti SC, sans-serif" font-size="19" fill="#5A6A80">以 DESIGN.md 的 MX5 方案为例 · adb 是电脑与手机之间的调试通道，不是 app 的一部分</text>
+
+  <!-- ================= Computer panel ================= -->
+  <rect x="50" y="140" width="548" height="730" rx="26" fill="#FFFFFF" stroke="#D8E1EC" stroke-width="2"/>
+  <text x="84" y="187" font-family="Hiragino Sans GB, Heiti SC, sans-serif" font-size="26" font-weight="700" fill="#142338">电脑 · macOS</text>
+  <line x1="84" y1="203" x2="564" y2="203" stroke="#E8EEF6" stroke-width="2"/>
+
+  <!-- Build box -->
+  <rect x="82" y="222" width="484" height="130" rx="18" fill="#EEF6FF" stroke="#A8CEFF" stroke-width="2"/>
+  <text x="104" y="256" font-family="Hiragino Sans GB, Heiti SC, sans-serif" font-size="20" font-weight="700" fill="#174A83">① 源码 + 构建工具链</text>
+  <text x="104" y="286" font-family="Hiragino Sans GB, Heiti SC, sans-serif" font-size="17" fill="#2A4E72">JDK · Gradle · Android SDK</text>
+  <text x="104" y="318" font-family="Menlo, monospace" font-size="16" fill="#0E5A48">build → app-debug.apk (debuggable)</text>
+
+  <!-- Build to adb arrow -->
+  <line x1="324" y1="352" x2="324" y2="370" stroke="#55657D" stroke-width="3"/>
+  <polygon points="318,369 330,369 324,382" fill="#55657D"/>
+  <text x="342" y="374" font-family="Hiragino Sans GB, Heiti SC, sans-serif" font-size="15" fill="#5A6A80">调试包</text>
+
+  <!-- adb box -->
+  <rect x="82" y="382" width="484" height="175" rx="18" fill="#E9FAF3" stroke="#7DD7B6" stroke-width="2"/>
+  <text x="104" y="418" font-family="Hiragino Sans GB, Heiti SC, sans-serif" font-size="21" font-weight="700" fill="#0B5A45">② adb · Platform Tools</text>
+  <text x="104" y="447" font-family="Hiragino Sans GB, Heiti SC, sans-serif" font-size="16" fill="#1D5D4E">电脑上的命令行工具，连接手机 adbd 的桥</text>
+  <text x="104" y="478" font-family="Menlo, monospace" font-size="15" fill="#114C3E">adb install / adb logcat / adb shell</text>
+  <text x="104" y="507" font-family="Hiragino Sans GB, Heiti SC, sans-serif" font-size="16" fill="#1D5D4E">转发 JDWP 端口，让 IDE 能暂停 app、看变量</text>
+  <text x="104" y="536" font-family="Hiragino Sans GB, Heiti SC, sans-serif" font-size="15" fill="#4F7C70">Android Studio 的 Run / Debug 也调用它</text>
+
+  <!-- Tools box -->
+  <rect x="82" y="650" width="484" height="150" rx="18" fill="#F2EFFF" stroke="#B6A8F0" stroke-width="2"/>
+  <text x="104" y="687" font-family="Hiragino Sans GB, Heiti SC, sans-serif" font-size="20" font-weight="700" fill="#3C2E73">③ Android Studio / 终端</text>
+  <text x="104" y="717" font-family="Hiragino Sans GB, Heiti SC, sans-serif" font-size="16" fill="#4B3D7E">下断点 · 看日志 · 敲 adb 命令</text>
+  <text x="104" y="746" font-family="Hiragino Sans GB, Heiti SC, sans-serif" font-size="15" fill="#6D5FA0">这是你操作的地方</text>
+
+  <!-- Tools to adb arrow -->
+  <line x1="324" y1="641" x2="324" y2="572" stroke="#55657D" stroke-width="3"/>
+  <polygon points="318,572 330,572 324,558" fill="#55657D"/>
+  <polygon points="318,641 330,641 324,652" fill="#55657D"/>
+  <text x="342" y="610" font-family="Hiragino Sans GB, Heiti SC, sans-serif" font-size="15" fill="#5A6A80">命令 ⇄ 输出</text>
+
+  <!-- Small note -->
+  <rect x="82" y="818" width="484" height="36" rx="18" fill="#F8FAFC" stroke="#E2E9F1" stroke-width="2"/>
+  <text x="324" y="842" text-anchor="middle" font-family="Hiragino Sans GB, Heiti SC, sans-serif" font-size="15" fill="#58677A">这些都在电脑上，只有 APK 会被装进手机</text>
+
+  <!-- ================= USB lane ================= -->
+  <path d="M 580 466 H 770 Q 800 466 800 436 V 324 Q 800 294 830 294 H 1022"
+        fill="none" stroke="#0E9F7A" stroke-width="5"/>
+  <polygon points="566,466 580,457 580,475" fill="#0E9F7A"/>
+  <polygon points="1033,294 1019,285 1019,303" fill="#0E9F7A"/>
+  <rect x="690" y="379" width="220" height="46" rx="23" fill="#F4F7FB" stroke="#0E9F7A" stroke-width="2"/>
+  <text x="800" y="410" text-anchor="middle" font-family="Hiragino Sans GB, Heiti SC, sans-serif" font-size="20" font-weight="700" fill="#0B6B53">USB 数据线</text>
+
+  <rect x="608" y="512" width="384" height="278" rx="20" fill="#FFFFFF" stroke="#D8E1EC" stroke-width="2"/>
+  <text x="634" y="551" font-family="Hiragino Sans GB, Heiti SC, sans-serif" font-size="19" font-weight="700" fill="#142338">这条线上跑什么</text>
+  <line x1="634" y1="565" x2="966" y2="565" stroke="#E8EEF6" stroke-width="2"/>
+  <text x="634" y="604" font-family="Hiragino Sans GB, Heiti SC, sans-serif" font-size="16" fill="#2B3D52">→  安装 APK、启动页面</text>
+  <text x="634" y="638" font-family="Hiragino Sans GB, Heiti SC, sans-serif" font-size="16" fill="#2B3D52">←  日志、崩溃、命令的输出</text>
+  <text x="634" y="672" font-family="Hiragino Sans GB, Heiti SC, sans-serif" font-size="16" fill="#2B3D52">⇄  JDWP：断点、单步、变量</text>
+  <text x="634" y="706" font-family="Hiragino Sans GB, Heiti SC, sans-serif" font-size="16" fill="#2B3D52">⇄  adb shell 命令与查询结果</text>
+  <rect x="630" y="727" width="340" height="44" rx="12" fill="#FFF8E7" stroke="#EBD9A8"/>
+  <text x="800" y="754" text-anchor="middle" font-family="Hiragino Sans GB, Heiti SC, sans-serif" font-size="15" fill="#6C5A22">前提：手机打开 USB 调试，本机已授权</text>
+
+  <text x="800" y="830" text-anchor="middle" font-family="Hiragino Sans GB, Heiti SC, sans-serif" font-size="15" fill="#5A6A80">只走 USB，不经过 Wi-Fi 或服务器</text>
+
+  <!-- ================= Phone panel ================= -->
+  <rect x="1002" y="140" width="548" height="730" rx="26" fill="#FFFFFF" stroke="#D8E1EC" stroke-width="2"/>
+  <text x="1036" y="187" font-family="Hiragino Sans GB, Heiti SC, sans-serif" font-size="26" font-weight="700" fill="#142338">手机 · 魅族 MX5</text>
+  <text x="1036" y="215" font-family="Hiragino Sans GB, Heiti SC, sans-serif" font-size="15" fill="#5A6A80">Android 5.1（API 22） · Flyme 6.3.5.0A</text>
+  <line x1="1036" y1="227" x2="1516" y2="227" stroke="#E8EEF6" stroke-width="2"/>
+
+  <!-- adbd box -->
+  <rect x="1034" y="242" width="484" height="112" rx="18" fill="#E9FAF3" stroke="#7DD7B6" stroke-width="2"/>
+  <text x="1054" y="274" font-family="Hiragino Sans GB, Heiti SC, sans-serif" font-size="20" font-weight="700" fill="#0B5A45">④ adbd · 系统调试守护进程</text>
+  <text x="1054" y="300" font-family="Hiragino Sans GB, Heiti SC, sans-serif" font-size="15" fill="#1D5D4E">打开「USB 调试」并授权本机后，由系统运行</text>
+  <text x="1054" y="324" font-family="Hiragino Sans GB, Heiti SC, sans-serif" font-size="15" fill="#1D5D4E">接收 adb 的命令，安装 / 启动 / 调试 App</text>
+
+  <!-- adbd to app arrow -->
+  <line x1="1276" y1="366" x2="1276" y2="388" stroke="#B48A2C" stroke-width="3"/>
+  <polygon points="1268,368 1284,368 1276,354" fill="#B48A2C"/>
+  <polygon points="1268,386 1284,386 1276,400" fill="#B48A2C"/>
+  <text x="1294" y="383" font-family="Hiragino Sans GB, Heiti SC, sans-serif" font-size="15" fill="#7A5B1E">控制 app 进程</text>
+
+  <!-- app process box -->
+  <rect x="1034" y="400" width="484" height="268" rx="18" fill="#FFF6E5" stroke="#F2C873" stroke-width="2"/>
+  <text x="1054" y="434" font-family="Hiragino Sans GB, Heiti SC, sans-serif" font-size="20" font-weight="700" fill="#6B4F12">⑤ App 进程 · 调试版 APK</text>
+  <text x="1054" y="460" font-family="Hiragino Sans GB, Heiti SC, sans-serif" font-size="15" fill="#7A5B1E">debuggable=true：可附调试器，也可 run-as</text>
+
+  <rect x="1054" y="478" width="138" height="70" rx="12" fill="#FFFDF7" stroke="#E4C88A" stroke-width="1.5"/>
+  <text x="1123" y="507" text-anchor="middle" font-family="Hiragino Sans GB, Heiti SC, sans-serif" font-size="18" font-weight="700" fill="#5A3F0A">界面</text>
+  <text x="1123" y="531" text-anchor="middle" font-family="Hiragino Sans GB, Heiti SC, sans-serif" font-size="14" fill="#7A5B1E">Activity / View</text>
+
+  <polygon points="1206,513 1194,506 1194,520" fill="#B48A2C"/>
+
+  <rect x="1207" y="478" width="138" height="70" rx="12" fill="#FFFDF7" stroke="#E4C88A" stroke-width="1.5"/>
+  <text x="1276" y="507" text-anchor="middle" font-family="Hiragino Sans GB, Heiti SC, sans-serif" font-size="18" font-weight="700" fill="#5A3F0A">领域逻辑</text>
+  <text x="1276" y="531" text-anchor="middle" font-family="Hiragino Sans GB, Heiti SC, sans-serif" font-size="14" fill="#7A5B1E">汇总 · 校验</text>
+
+  <polygon points="1359,513 1347,506 1347,520" fill="#B48A2C"/>
+
+  <rect x="1360" y="478" width="138" height="70" rx="12" fill="#FFFDF7" stroke="#E4C88A" stroke-width="1.5"/>
+  <text x="1429" y="507" text-anchor="middle" font-family="Hiragino Sans GB, Heiti SC, sans-serif" font-size="18" font-weight="700" fill="#5A3F0A">数据层</text>
+  <text x="1429" y="531" text-anchor="middle" font-family="Hiragino Sans GB, Heiti SC, sans-serif" font-size="14" fill="#7A5B1E">Repository</text>
+
+  <rect x="1054" y="562" width="444" height="38" rx="12" fill="#FFFFFF" stroke="#E6C782" stroke-width="1.5"/>
+  <text x="1276" y="587" text-anchor="middle" font-family="Hiragino Sans GB, Heiti SC, sans-serif" font-size="15" fill="#6B4F12">JDWP 调试接口：断点、单步、查看变量</text>
+  <text x="1054" y="630" font-family="Hiragino Sans GB, Heiti SC, sans-serif" font-size="15" fill="#7A5B1E">Log.x 写日志 → logcat 读日志</text>
+
+  <!-- app to storage arrow -->
+  <line x1="1276" y1="681" x2="1276" y2="693" stroke="#55657D" stroke-width="3"/>
+  <polygon points="1268,682 1284,682 1276,669" fill="#55657D"/>
+  <polygon points="1268,692 1284,692 1276,705" fill="#55657D"/>
+  <text x="1294" y="691" font-family="Hiragino Sans GB, Heiti SC, sans-serif" font-size="15" fill="#5A6A80">读 / 写</text>
+
+  <!-- storage box -->
+  <rect x="1034" y="706" width="484" height="116" rx="18" fill="#F2EFFF" stroke="#B6A8F0" stroke-width="2"/>
+  <text x="1054" y="740" font-family="Hiragino Sans GB, Heiti SC, sans-serif" font-size="20" font-weight="700" fill="#3C2E73">⑥ 应用私有目录（app 的沙盒）</text>
+  <text x="1054" y="767" font-family="Hiragino Sans GB, Heiti SC, sans-serif" font-size="15" fill="#4B3D7E">SQLite 数据库 · SharedPreferences 设置</text>
+  <text x="1054" y="793" font-family="Hiragino Sans GB, Heiti SC, sans-serif" font-size="14" fill="#4B3D7E">adb shell run-as → 把数据库复制到电脑（仅 debug 包）</text>
+
+  <!-- ================= Bottom walkthrough ================= -->
+  <rect x="50" y="894" width="1500" height="170" rx="24" fill="#17263A"/>
+  <text x="86" y="936" font-family="Hiragino Sans GB, Heiti SC, sans-serif" font-size="19" font-weight="700" fill="#9FC8FF">一轮真机调试的路径</text>
+
+  <text x="86" y="979" font-family="Hiragino Sans GB, Heiti SC, sans-serif" font-size="15" font-weight="700" fill="#79E2C0">01  构建</text>
+  <text x="86" y="1010" font-family="Hiragino Sans GB, Heiti SC, sans-serif" font-size="18" fill="#F2F7FF">Gradle 把源码打成</text>
+  <text x="86" y="1037" font-family="Menlo, monospace" font-size="16" fill="#F2F7FF">app-debug.apk</text>
+
+  <line x1="420" y1="958" x2="420" y2="1044" stroke="#2F4560" stroke-width="2"/>
+  <text x="445" y="979" font-family="Hiragino Sans GB, Heiti SC, sans-serif" font-size="15" font-weight="700" fill="#79E2C0">02  安装、启动</text>
+  <text x="445" y="1010" font-family="Hiragino Sans GB, Heiti SC, sans-serif" font-size="18" fill="#F2F7FF">adb → USB → adbd</text>
+  <text x="445" y="1037" font-family="Hiragino Sans GB, Heiti SC, sans-serif" font-size="18" fill="#F2F7FF">装进 MX5 并启动</text>
+
+  <line x1="779" y1="958" x2="779" y2="1044" stroke="#2F4560" stroke-width="2"/>
+  <text x="804" y="979" font-family="Hiragino Sans GB, Heiti SC, sans-serif" font-size="15" font-weight="700" fill="#79E2C0">03  观察</text>
+  <text x="804" y="1010" font-family="Hiragino Sans GB, Heiti SC, sans-serif" font-size="18" fill="#F2F7FF">下断点 · 看 logcat</text>
+  <text x="804" y="1037" font-family="Hiragino Sans GB, Heiti SC, sans-serif" font-size="18" fill="#F2F7FF">拉数据库到电脑检查</text>
+
+  <line x1="1138" y1="958" x2="1138" y2="1044" stroke="#2F4560" stroke-width="2"/>
+  <text x="1163" y="979" font-family="Hiragino Sans GB, Heiti SC, sans-serif" font-size="15" font-weight="700" fill="#79E2C0">04  验收</text>
+  <text x="1163" y="1010" font-family="Hiragino Sans GB, Heiti SC, sans-serif" font-size="18" fill="#F2F7FF">在 MX5 上按第 8 节</text>
+  <text x="1163" y="1037" font-family="Hiragino Sans GB, Heiti SC, sans-serif" font-size="18" fill="#F2F7FF">做真机验收</text>
+
+  <text x="800" y="1100" text-anchor="middle" font-family="Hiragino Sans GB, Heiti SC, sans-serif" font-size="16" fill="#6B7A90">正式 APK 不包含 adb，也不需要电脑或网络；adb 只在开发调试时使用。</text>
+</svg>

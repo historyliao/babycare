@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string-array name="rules">
+        <item>@string/rule_1</item>
+        <item>@string/rule_2</item>
+        <item>@string/rule_3</item>
+        <item>@string/rule_4</item>
+        <item>@string/rule_5</item>
+    </string-array>
+</resources>
+

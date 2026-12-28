@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <attr name="pageBg" format="color" />
+    <attr name="cardBg" format="color" />
+    <attr name="pressedBg" format="color" />
+    <attr name="sheetBg" format="color" />
+    <attr name="textPrimary" format="color" />
+    <attr name="textSecondary" format="color" />
+    <attr name="textHint" format="color" />
+    <attr name="divider" format="color" />
+    <attr name="brand" format="color" />
+    <attr name="onBrand" format="color" />
+    <attr name="buttonBg" format="color" />
+    <attr name="buttonPressedBg" format="color" />
+    <attr name="buttonText" format="color" />
+    <attr name="wakeBg" format="color" />
+    <attr name="wakePressedBg" format="color" />
+    <attr name="onWake" format="color" />
+    <attr name="danger" format="color" />
+    <attr name="dangerSoft" format="color" />
+    <attr name="accentSoft" format="color" />
+    <attr name="fieldBg" format="color" />
+    <attr name="chipBg" format="color" />
+    <attr name="feedAccent" format="color" />
+    <attr name="urineAccent" format="color" />
+    <attr name="stoolAccent" format="color" />
+    <attr name="sleepAccent" format="color" />
+</resources>
+
