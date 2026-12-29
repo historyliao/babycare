@@ -4,343 +4,316 @@
     android:layout_height="wrap_content"
     android:orientation="vertical"
     android:paddingTop="2dp"
-    android:paddingBottom="6dp">
+    android:paddingBottom="8dp">
 
     <LinearLayout
+        android:id="@+id/activityCard"
         style="@style/Card"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:baselineAligned="false"
-        android:orientation="horizontal"
-        android:paddingLeft="6dp"
-        android:paddingTop="8dp"
-        android:paddingRight="6dp"
-        android:paddingBottom="8dp">
+        android:orientation="vertical"
+        android:paddingLeft="14dp"
+        android:paddingTop="10dp"
+        android:paddingRight="14dp"
+        android:paddingBottom="4dp">
+
+        <TextView
+            android:id="@+id/activityTitle"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:fontFamily="sans-serif-medium"
+            android:text="@string/activity_title_today"
+            android:textColor="?attr/textSecondary"
+            android:textSize="14sp" />
 
         <LinearLayout
-            android:id="@+id/summaryFeed"
-            android:layout_width="0dp"
+            android:id="@+id/activityFeedRow"
+            android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_weight="1"
             android:clickable="true"
             android:focusable="true"
-            android:minHeight="64dp"
-            android:orientation="vertical"
-            android:paddingLeft="4dp"
-            android:paddingRight="4dp">
+            android:gravity="center_vertical"
+            android:minHeight="62dp"
+            android:orientation="horizontal"
+            android:paddingTop="8dp"
+            android:paddingBottom="8dp">
 
-            <TextView
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:fontFamily="sans-serif-medium"
-                android:text="@string/summary_feeding"
-                android:textColor="?attr/feedAccent"
-                android:textSize="12sp" />
+            <View
+                android:id="@+id/activityFeedDot"
+                android:layout_width="9dp"
+                android:layout_height="9dp"
+                android:background="@drawable/bg_circle"
+                android:backgroundTint="?attr/feedAccent" />
 
-            <TextView
-                android:id="@+id/feedValue"
-                android:layout_width="match_parent"
+            <LinearLayout
+                android:layout_width="0dp"
                 android:layout_height="wrap_content"
-                android:layout_marginTop="2dp"
-                android:maxLines="1"
-                android:text="0 次"
-                android:textColor="?attr/textPrimary"
-                android:textSize="18sp"
-                android:fontFamily="sans-serif-medium" />
+                android:layout_marginLeft="10dp"
+                android:layout_weight="1"
+                android:orientation="vertical">
 
-            <TextView
-                android:id="@+id/feedSub"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:layout_marginTop="2dp"
-                android:ellipsize="end"
-                android:lineSpacingExtra="1dp"
-                android:maxLines="2"
-                android:text="@string/nothing_yet"
-                android:textColor="?attr/textSecondary"
-                android:textSize="11sp" />
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:baselineAligned="false"
+                    android:gravity="top"
+                    android:orientation="horizontal">
+
+                    <TextView
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:fontFamily="sans-serif-medium"
+                        android:text="@string/summary_feeding"
+                        android:textColor="?attr/textPrimary"
+                        android:textSize="16sp" />
+
+                    <TextView
+                        android:id="@+id/activityFeedToday"
+                        android:layout_width="0dp"
+                        android:layout_height="wrap_content"
+                        android:layout_marginLeft="8dp"
+                        android:layout_weight="1"
+                        android:ellipsize="end"
+                        android:gravity="end"
+                        android:maxLines="2"
+                        android:text="@string/activity_today_zero_count"
+                        android:textColor="?attr/textSecondary"
+                        android:textSize="13sp" />
+                </LinearLayout>
+
+                <TextView
+                    android:id="@+id/activityFeedLast"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="2dp"
+                    android:ellipsize="end"
+                    android:maxLines="2"
+                    android:text="@string/activity_last_none"
+                    android:textColor="?attr/textPrimary"
+                    android:textSize="14sp" />
+            </LinearLayout>
         </LinearLayout>
 
+        <View
+            android:layout_width="match_parent"
+            android:layout_height="1dp"
+            android:layout_marginLeft="19dp"
+            android:background="@drawable/bg_divider"
+            android:backgroundTint="?attr/divider" />
+
         <LinearLayout
-            android:id="@+id/summaryUrine"
-            android:layout_width="0dp"
+            android:id="@+id/activityDiaperRow"
+            android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_weight="1"
             android:clickable="true"
             android:focusable="true"
-            android:minHeight="64dp"
-            android:orientation="vertical"
-            android:paddingLeft="4dp"
-            android:paddingRight="4dp">
+            android:gravity="center_vertical"
+            android:minHeight="62dp"
+            android:orientation="horizontal"
+            android:paddingTop="8dp"
+            android:paddingBottom="8dp">
 
-            <TextView
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:fontFamily="sans-serif-medium"
-                android:text="@string/summary_urine"
-                android:textColor="?attr/urineAccent"
-                android:textSize="12sp" />
+            <View
+                android:id="@+id/activityDiaperDot"
+                android:layout_width="9dp"
+                android:layout_height="9dp"
+                android:background="@drawable/bg_circle"
+                android:backgroundTint="?attr/urineAccent" />
 
-            <TextView
-                android:id="@+id/urineValue"
-                android:layout_width="match_parent"
+            <LinearLayout
+                android:layout_width="0dp"
                 android:layout_height="wrap_content"
-                android:layout_marginTop="2dp"
-                android:maxLines="1"
-                android:text="0 次"
-                android:textColor="?attr/textPrimary"
-                android:textSize="18sp"
-                android:fontFamily="sans-serif-medium" />
+                android:layout_marginLeft="10dp"
+                android:layout_weight="1"
+                android:orientation="vertical">
 
-            <TextView
-                android:id="@+id/urineSub"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:layout_marginTop="2dp"
-                android:ellipsize="end"
-                android:lineSpacingExtra="1dp"
-                android:maxLines="2"
-                android:text="@string/nothing_yet"
-                android:textColor="?attr/textSecondary"
-                android:textSize="11sp" />
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:baselineAligned="false"
+                    android:gravity="top"
+                    android:orientation="horizontal">
+
+                    <TextView
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:fontFamily="sans-serif-medium"
+                        android:text="@string/action_diaper"
+                        android:textColor="?attr/textPrimary"
+                        android:textSize="16sp" />
+
+                    <TextView
+                        android:id="@+id/activityDiaperToday"
+                        android:layout_width="0dp"
+                        android:layout_height="wrap_content"
+                        android:layout_marginLeft="8dp"
+                        android:layout_weight="1"
+                        android:ellipsize="end"
+                        android:gravity="end"
+                        android:maxLines="2"
+                        android:text="@string/activity_today_zero_diaper"
+                        android:textColor="?attr/textSecondary"
+                        android:textSize="13sp" />
+                </LinearLayout>
+
+                <TextView
+                    android:id="@+id/activityDiaperLast"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="2dp"
+                    android:ellipsize="end"
+                    android:maxLines="2"
+                    android:text="@string/activity_last_none"
+                    android:textColor="?attr/textPrimary"
+                    android:textSize="14sp" />
+            </LinearLayout>
         </LinearLayout>
 
-        <LinearLayout
-            android:id="@+id/summaryStool"
-            android:layout_width="0dp"
-            android:layout_height="wrap_content"
-            android:layout_weight="1"
-            android:clickable="true"
-            android:focusable="true"
-            android:minHeight="64dp"
-            android:orientation="vertical"
-            android:paddingLeft="4dp"
-            android:paddingRight="4dp">
-
-            <TextView
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:fontFamily="sans-serif-medium"
-                android:text="@string/summary_stool"
-                android:textColor="?attr/stoolAccent"
-                android:textSize="12sp" />
-
-            <TextView
-                android:id="@+id/stoolValue"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:layout_marginTop="2dp"
-                android:maxLines="1"
-                android:text="0 次"
-                android:textColor="?attr/textPrimary"
-                android:textSize="18sp"
-                android:fontFamily="sans-serif-medium" />
-
-            <TextView
-                android:id="@+id/stoolSub"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:layout_marginTop="2dp"
-                android:ellipsize="end"
-                android:lineSpacingExtra="1dp"
-                android:maxLines="2"
-                android:text="@string/nothing_yet"
-                android:textColor="?attr/textSecondary"
-                android:textSize="11sp" />
-        </LinearLayout>
+        <View
+            android:layout_width="match_parent"
+            android:layout_height="1dp"
+            android:layout_marginLeft="19dp"
+            android:background="@drawable/bg_divider"
+            android:backgroundTint="?attr/divider" />
 
         <LinearLayout
-            android:id="@+id/summarySleep"
-            android:layout_width="0dp"
+            android:id="@+id/activitySleepRow"
+            android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_weight="1"
             android:clickable="true"
             android:focusable="true"
-            android:minHeight="64dp"
-            android:orientation="vertical"
-            android:paddingLeft="4dp"
-            android:paddingRight="4dp">
+            android:gravity="center_vertical"
+            android:minHeight="62dp"
+            android:orientation="horizontal"
+            android:paddingTop="8dp"
+            android:paddingBottom="8dp">
 
-            <TextView
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:fontFamily="sans-serif-medium"
-                android:text="@string/summary_sleep"
-                android:textColor="?attr/sleepAccent"
-                android:textSize="12sp" />
+            <View
+                android:id="@+id/activitySleepDot"
+                android:layout_width="9dp"
+                android:layout_height="9dp"
+                android:background="@drawable/bg_circle"
+                android:backgroundTint="?attr/sleepAccent" />
 
-            <TextView
-                android:id="@+id/sleepValue"
-                android:layout_width="match_parent"
+            <LinearLayout
+                android:layout_width="0dp"
                 android:layout_height="wrap_content"
-                android:layout_marginTop="2dp"
-                android:maxLines="1"
-                android:text="0 分"
-                android:textColor="?attr/textPrimary"
-                android:textSize="18sp"
-                android:fontFamily="sans-serif-medium" />
+                android:layout_marginLeft="10dp"
+                android:layout_weight="1"
+                android:orientation="vertical">
 
-            <TextView
-                android:id="@+id/sleepSub"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:layout_marginTop="2dp"
-                android:ellipsize="end"
-                android:lineSpacingExtra="1dp"
-                android:maxLines="2"
-                android:text="@string/nothing_yet"
-                android:textColor="?attr/textSecondary"
-                android:textSize="11sp" />
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:baselineAligned="false"
+                    android:gravity="top"
+                    android:orientation="horizontal">
+
+                    <TextView
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:fontFamily="sans-serif-medium"
+                        android:text="@string/summary_sleep"
+                        android:textColor="?attr/textPrimary"
+                        android:textSize="16sp" />
+
+                    <TextView
+                        android:id="@+id/activitySleepToday"
+                        android:layout_width="0dp"
+                        android:layout_height="wrap_content"
+                        android:layout_marginLeft="8dp"
+                        android:layout_weight="1"
+                        android:ellipsize="end"
+                        android:gravity="end"
+                        android:maxLines="2"
+                        android:text="@string/activity_today_zero_sleep"
+                        android:textColor="?attr/textSecondary"
+                        android:textSize="13sp" />
+                </LinearLayout>
+
+                <TextView
+                    android:id="@+id/activitySleepLast"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="2dp"
+                    android:ellipsize="end"
+                    android:maxLines="2"
+                    android:text="@string/activity_last_none"
+                    android:textColor="?attr/textPrimary"
+                    android:textSize="14sp" />
+            </LinearLayout>
         </LinearLayout>
     </LinearLayout>
 
     <LinearLayout
-        android:id="@+id/recentCard"
-        style="@style/Card"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:layout_marginTop="8dp"
-        android:baselineAligned="false"
-        android:orientation="horizontal"
-        android:paddingLeft="8dp"
-        android:paddingTop="9dp"
-        android:paddingRight="8dp"
-        android:paddingBottom="9dp"
-        android:visibility="gone">
+        android:layout_marginTop="14dp"
+        android:gravity="center_vertical"
+        android:orientation="horizontal">
 
-        <LinearLayout
-            android:id="@+id/recentFeed"
-            android:layout_width="0dp"
+        <TextView
+            style="@style/SectionTitle"
+            android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:layout_weight="1"
-            android:clickable="true"
-            android:focusable="true"
-            android:minHeight="48dp"
-            android:orientation="vertical"
-            android:paddingLeft="3dp"
-            android:paddingRight="3dp">
+            android:text="@string/day_records" />
 
-            <TextView
-                android:id="@+id/recentFeedLabel"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:maxLines="1"
-                android:text="@string/recent_feeding_label"
-                android:textColor="?attr/textSecondary"
-                android:textSize="11sp" />
-
-            <TextView
-                android:id="@+id/recentFeedValue"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:layout_marginTop="1dp"
-                android:ellipsize="end"
-                android:maxLines="1"
-                android:text="@string/recent_empty"
-                android:textColor="?attr/textPrimary"
-                android:textSize="14sp"
-                android:fontFamily="sans-serif-medium" />
-
-            <TextView
-                android:id="@+id/recentFeedSub"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:layout_marginTop="1dp"
-                android:ellipsize="end"
-                android:maxLines="1"
-                android:text="@string/recent_unknown"
-                android:textColor="?attr/textSecondary"
-                android:textSize="11sp" />
-        </LinearLayout>
-
-        <LinearLayout
-            android:id="@+id/recentDiaper"
+        <Button
+            android:id="@+id/filterAll"
+            style="@style/CompactFilterTab"
             android:layout_width="0dp"
-            android:layout_height="wrap_content"
+            android:layout_marginLeft="8dp"
+            android:layout_marginRight="1dp"
             android:layout_weight="1"
-            android:clickable="true"
-            android:focusable="true"
-            android:minHeight="48dp"
-            android:orientation="vertical"
-            android:paddingLeft="3dp"
-            android:paddingRight="3dp">
+            android:text="@string/filter_all" />
 
-            <TextView
-                android:id="@+id/recentDiaperLabel"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:maxLines="1"
-                android:text="@string/recent_diaper_label"
-                android:textColor="?attr/textSecondary"
-                android:textSize="11sp" />
-
-            <TextView
-                android:id="@+id/recentDiaperValue"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:layout_marginTop="1dp"
-                android:ellipsize="end"
-                android:maxLines="1"
-                android:text="@string/recent_empty"
-                android:textColor="?attr/textPrimary"
-                android:textSize="14sp"
-                android:fontFamily="sans-serif-medium" />
-
-            <TextView
-                android:id="@+id/recentDiaperSub"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:layout_marginTop="1dp"
-                android:ellipsize="end"
-                android:maxLines="1"
-                android:text="@string/recent_unknown"
-                android:textColor="?attr/textSecondary"
-                android:textSize="11sp" />
-        </LinearLayout>
-
-        <LinearLayout
-            android:id="@+id/recentSleep"
+        <Button
+            android:id="@+id/filterFeeding"
+            style="@style/CompactFilterTab"
             android:layout_width="0dp"
-            android:layout_height="wrap_content"
+            android:layout_marginLeft="1dp"
+            android:layout_marginRight="1dp"
             android:layout_weight="1"
-            android:clickable="true"
-            android:focusable="true"
-            android:minHeight="48dp"
-            android:orientation="vertical"
-            android:paddingLeft="3dp"
-            android:paddingRight="3dp">
+            android:text="@string/filter_feeding" />
 
-            <TextView
-                android:id="@+id/recentSleepLabel"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:maxLines="1"
-                android:text="@string/recent_sleep_label"
-                android:textColor="?attr/textSecondary"
-                android:textSize="11sp" />
+        <Button
+            android:id="@+id/filterDiaper"
+            style="@style/CompactFilterTab"
+            android:layout_width="0dp"
+            android:layout_marginLeft="1dp"
+            android:layout_marginRight="1dp"
+            android:layout_weight="1"
+            android:text="@string/filter_diaper" />
 
-            <TextView
-                android:id="@+id/recentSleepValue"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:layout_marginTop="1dp"
-                android:ellipsize="end"
-                android:maxLines="1"
-                android:text="@string/recent_empty"
-                android:textColor="?attr/textPrimary"
-                android:textSize="14sp"
-                android:fontFamily="sans-serif-medium" />
-
-            <TextView
-                android:id="@+id/recentSleepSub"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:layout_marginTop="1dp"
-                android:ellipsize="end"
-                android:maxLines="1"
-                android:text="@string/recent_unknown"
-                android:textColor="?attr/textSecondary"
-                android:textSize="11sp" />
-        </LinearLayout>
+        <Button
+            android:id="@+id/filterSleep"
+            style="@style/CompactFilterTab"
+            android:layout_width="0dp"
+            android:layout_marginLeft="1dp"
+            android:layout_marginRight="1dp"
+            android:layout_weight="1"
+            android:text="@string/filter_sleep" />
     </LinearLayout>
+
+    <TextView
+        android:id="@+id/filterNote"
+        style="@style/SecondaryText"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="4dp"
+        android:textSize="12sp"
+        android:visibility="gone" />
+
+    <TextView
+        android:id="@+id/emptyState"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="20dp"
+        android:layout_marginBottom="6dp"
+        android:gravity="center"
+        android:lineSpacingExtra="5dp"
+        android:text="@string/empty_day"
+        android:textColor="?attr/textSecondary"
+        android:textSize="15sp"
+        android:visibility="gone" />
 </LinearLayout>

@@ -1,17 +1,20 @@
 package com.babycare.app.ui;
 
-import android.app.Activity;
 import android.app.AlertDialog;
 import android.app.DatePickerDialog;
 import android.content.Intent;
 import android.content.res.ColorStateList;
+import android.graphics.drawable.ColorDrawable;
 import android.os.Bundle;
 import android.os.Handler;
 import android.os.Looper;
+import android.view.Menu;
 import android.view.View;
 import android.widget.Button;
 import android.widget.DatePicker;
+import android.widget.ImageButton;
 import android.widget.ListView;
+import android.widget.PopupMenu;
 import android.widget.TextView;
 
 import com.babycare.app.BabyCareApp;
@@ -19,7 +22,6 @@ import com.babycare.app.R;
 import com.babycare.app.core.AppPrefs;
 import com.babycare.app.core.Async;
 import com.babycare.app.data.CareRepository;
-import com.babycare.app.domain.BackupPolicy;
 import com.babycare.app.domain.DailySummary;
 import com.babycare.app.domain.DayData;
 import com.babycare.app.domain.RecordFilter;
@@ -40,24 +42,26 @@ public final class TodayActivity extends BaseActivity implements BaseRecordDialo
     private static final int UNDO_WAKE = 2;
     private static final long UNDO_MS = 8_000L;
     private static final String STATE_FILTER = "today_filter";
+    private static final String STATE_DAY = "today_selected_day";
+    private static final int MENU_STATS = 1;
+    private static final int MENU_GROWTH = 2;
+    private static final int MENU_SETTINGS = 3;
 
     private CareRepository repo;
     private ListView list;
     private RecordAdapter adapter;
     private View header;
     private Button btnSleep;
-    private Button btnNight;
-    private Button btnNextDate;
+    private ImageButton btnNight;
+    private ImageButton btnMore;
+    private ImageButton btnNextDate;
     private Button btnTodayJump;
     private TextView dateLabel;
-    private TextView feedValue, feedSub, urineValue, urineSub, stoolValue, stoolSub;
-    private TextView sleepValue, sleepSub, emptyState;
-    private View recentCard;
-    private TextView recentFeedLabel, recentFeedValue, recentFeedSub;
-    private TextView recentDiaperLabel, recentDiaperValue, recentDiaperSub;
-    private TextView recentSleepLabel, recentSleepValue, recentSleepSub;
-    private View backupHint;
-    private TextView backupHintText;
+    private TextView activityTitle, activityFeedToday, activityFeedLast;
+    private TextView activityDiaperToday, activityDiaperLast;
+    private TextView activitySleepToday, activitySleepLast;
+    private TextView filterNote, emptyState;
+    private View activityFeedRow, activityDiaperRow, activitySleepRow;
     private View undoBar;
     private TextView undoText;
     private Button undoButton;
@@ -99,15 +103,21 @@ public final class TodayActivity extends BaseActivity implements BaseRecordDialo
         selectedDay = TimeUtils.startOfDay(System.currentTimeMillis());
         if (savedInstanceState != null) {
             activeFilter = RecordFilter.fromName(savedInstanceState.getString(STATE_FILTER));
+            long savedDay = savedInstanceState.getLong(STATE_DAY, 0L);
+            if (savedDay > 0 && savedDay <= TimeUtils.startOfDay(System.currentTimeMillis())) {
+                selectedDay = TimeUtils.startOfDay(savedDay);
+            }
         }
 
         list = (ListView) findViewById(R.id.timeline);
+        list.setDivider(new ColorDrawable(color(R.attr.divider)));
+        list.setDividerHeight(dp(1));
         header = getLayoutInflater().inflate(R.layout.header_today, list, false);
         list.addHeaderView(header, null, false);
         adapter = new RecordAdapter(this, this::editItem);
         list.setAdapter(adapter);
         bindViews();
-        filterTabs = new RecordFilterTabs(this, findViewById(R.id.filterDock), activeFilter,
+        filterTabs = new RecordFilterTabs(this, header, activeFilter,
                 filter -> onFilterChanged(filter));
         bindActions();
         renderDate();
@@ -115,47 +125,31 @@ public final class TodayActivity extends BaseActivity implements BaseRecordDialo
 
     private void bindViews() {
         btnSleep = (Button) findViewById(R.id.btnSleep);
-        btnNextDate = (Button) findViewById(R.id.btnNextDate);
+        btnNextDate = (ImageButton) findViewById(R.id.btnNextDate);
         btnTodayJump = (Button) findViewById(R.id.btnTodayJump);
         dateLabel = (TextView) findViewById(R.id.dateLabel);
-        feedValue = (TextView) findViewById(R.id.feedValue);
-        feedSub = (TextView) findViewById(R.id.feedSub);
-        urineValue = (TextView) findViewById(R.id.urineValue);
-        urineSub = (TextView) findViewById(R.id.urineSub);
-        stoolValue = (TextView) findViewById(R.id.stoolValue);
-        stoolSub = (TextView) findViewById(R.id.stoolSub);
-        sleepValue = (TextView) findViewById(R.id.sleepValue);
-        sleepSub = (TextView) findViewById(R.id.sleepSub);
-        recentCard = header.findViewById(R.id.recentCard);
-        recentFeedLabel = (TextView) header.findViewById(R.id.recentFeedLabel);
-        recentFeedValue = (TextView) header.findViewById(R.id.recentFeedValue);
-        recentFeedSub = (TextView) header.findViewById(R.id.recentFeedSub);
-        recentDiaperLabel = (TextView) header.findViewById(R.id.recentDiaperLabel);
-        recentDiaperValue = (TextView) header.findViewById(R.id.recentDiaperValue);
-        recentDiaperSub = (TextView) header.findViewById(R.id.recentDiaperSub);
-        recentSleepLabel = (TextView) header.findViewById(R.id.recentSleepLabel);
-        recentSleepValue = (TextView) header.findViewById(R.id.recentSleepValue);
-        recentSleepSub = (TextView) header.findViewById(R.id.recentSleepSub);
-        emptyState = (TextView) findViewById(R.id.emptyState);
-        backupHint = findViewById(R.id.backupHint);
-        backupHintText = (TextView) findViewById(R.id.backupHintText);
-        btnNight = (Button) findViewById(R.id.btnNight);
+        activityTitle = (TextView) header.findViewById(R.id.activityTitle);
+        activityFeedToday = (TextView) header.findViewById(R.id.activityFeedToday);
+        activityFeedLast = (TextView) header.findViewById(R.id.activityFeedLast);
+        activityDiaperToday = (TextView) header.findViewById(R.id.activityDiaperToday);
+        activityDiaperLast = (TextView) header.findViewById(R.id.activityDiaperLast);
+        activitySleepToday = (TextView) header.findViewById(R.id.activitySleepToday);
+        activitySleepLast = (TextView) header.findViewById(R.id.activitySleepLast);
+        activityFeedRow = header.findViewById(R.id.activityFeedRow);
+        activityDiaperRow = header.findViewById(R.id.activityDiaperRow);
+        activitySleepRow = header.findViewById(R.id.activitySleepRow);
+        filterNote = (TextView) header.findViewById(R.id.filterNote);
+        emptyState = (TextView) header.findViewById(R.id.emptyState);
+        btnNight = (ImageButton) findViewById(R.id.btnNight);
+        btnMore = (ImageButton) findViewById(R.id.btnMore);
         undoBar = findViewById(R.id.undoBar);
         undoText = (TextView) findViewById(R.id.undoText);
         undoButton = (Button) findViewById(R.id.undoButton);
     }
 
     private void bindActions() {
-        findViewById(R.id.btnStats).setOnClickListener(v -> openStats(selectedDay, RecordFilter.ALL));
-        findViewById(R.id.btnGrowth).setOnClickListener(v -> {
-            clearUndo();
-            startActivity(new Intent(this, GrowthActivity.class));
-        });
-        findViewById(R.id.btnSettings).setOnClickListener(v -> {
-            clearUndo();
-            startActivity(new Intent(this, SettingsActivity.class));
-        });
         btnNight.setOnClickListener(v -> toggleNight());
+        btnMore.setOnClickListener(v -> showMoreMenu());
         findViewById(R.id.btnPrevDate).setOnClickListener(v -> changeDay(-1));
         btnNextDate.setOnClickListener(v -> changeDay(1));
         btnTodayJump.setOnClickListener(v -> {
@@ -165,28 +159,9 @@ public final class TodayActivity extends BaseActivity implements BaseRecordDialo
             refresh();
         });
         dateLabel.setOnClickListener(v -> pickDate());
-        header.findViewById(R.id.summaryFeed).setOnClickListener(v ->
-                openStats(selectedDay, RecordFilter.FEEDING));
-        header.findViewById(R.id.summaryUrine).setOnClickListener(v ->
-                openStats(selectedDay, RecordFilter.DIAPER));
-        header.findViewById(R.id.summaryStool).setOnClickListener(v ->
-                openStats(selectedDay, RecordFilter.DIAPER));
-        header.findViewById(R.id.summarySleep).setOnClickListener(v ->
-                openStats(selectedDay, RecordFilter.SLEEP));
-        header.findViewById(R.id.recentFeed).setOnClickListener(v ->
-                openRecent(RecordFilter.FEEDING));
-        header.findViewById(R.id.recentDiaper).setOnClickListener(v ->
-                openRecent(RecordFilter.DIAPER));
-        header.findViewById(R.id.recentSleep).setOnClickListener(v ->
-                openRecent(RecordFilter.SLEEP));
-        findViewById(R.id.btnBackupGo).setOnClickListener(v -> {
-            clearUndo();
-            startActivity(new Intent(this, SettingsActivity.class));
-        });
-        findViewById(R.id.btnBackupSnooze).setOnClickListener(v -> {
-            AppPrefs.snoozeBackupReminder(this, System.currentTimeMillis());
-            renderBackupHint(System.currentTimeMillis());
-        });
+        activityFeedRow.setOnClickListener(v -> openStats(selectedDay, RecordFilter.FEEDING));
+        activityDiaperRow.setOnClickListener(v -> openStats(selectedDay, RecordFilter.DIAPER));
+        activitySleepRow.setOnClickListener(v -> openStats(selectedDay, RecordFilter.SLEEP));
         findViewById(R.id.btnFeed).setOnClickListener(v -> {
             clearUndo();
             new FeedingDialog(this, null, defaultEntryTime(), this).show();
@@ -199,29 +174,38 @@ public final class TodayActivity extends BaseActivity implements BaseRecordDialo
         undoButton.setOnClickListener(v -> undoLastAction());
     }
 
+    private void showMoreMenu() {
+        PopupMenu popup = new PopupMenu(this, btnMore);
+        Menu menu = popup.getMenu();
+        menu.add(Menu.NONE, MENU_STATS, 0, R.string.nav_stats);
+        menu.add(Menu.NONE, MENU_GROWTH, 1, R.string.nav_growth);
+        menu.add(Menu.NONE, MENU_SETTINGS, 2, R.string.nav_settings);
+        popup.setOnMenuItemClickListener(item -> {
+            switch (item.getItemId()) {
+                case MENU_STATS:
+                    openStats(selectedDay, RecordFilter.ALL);
+                    return true;
+                case MENU_GROWTH:
+                    clearUndo();
+                    startActivity(new Intent(this, GrowthActivity.class));
+                    return true;
+                case MENU_SETTINGS:
+                    clearUndo();
+                    startActivity(new Intent(this, SettingsActivity.class));
+                    return true;
+                default:
+                    return false;
+            }
+        });
+        popup.show();
+    }
+
     private void openStats(long dayStart, RecordFilter filter) {
         clearUndo();
         Intent intent = new Intent(this, StatsActivity.class);
         intent.putExtra(StatsActivity.EXTRA_DAY_START, dayStart);
         intent.putExtra(StatsActivity.EXTRA_FILTER, filter.name());
         startActivity(intent);
-    }
-
-    private void openRecent(RecordFilter filter) {
-        if (recentState == null) return;
-        long dayStart = selectedDay;
-        if (filter == RecordFilter.FEEDING && recentState.lastFeeding != null) {
-            dayStart = TimeUtils.startOfDay(recentState.lastFeeding.occurredAt);
-        } else if (filter == RecordFilter.DIAPER && recentState.lastDiaper != null) {
-            dayStart = TimeUtils.startOfDay(recentState.lastDiaper.occurredAt);
-        } else if (filter == RecordFilter.SLEEP) {
-            if (recentState.activeSleep != null) {
-                dayStart = TimeUtils.startOfDay(recentState.activeSleep.startAt);
-            } else if (recentState.lastWakeAt != null) {
-                dayStart = TimeUtils.startOfDay(recentState.lastWakeAt);
-            }
-        }
-        openStats(dayStart, filter);
     }
 
     private void toggleNight() {
@@ -232,23 +216,9 @@ public final class TodayActivity extends BaseActivity implements BaseRecordDialo
 
     private void renderNightButton() {
         boolean night = ThemeManager.isNight(this);
-        btnNight.setText(night ? R.string.day_symbol : R.string.night_symbol);
+        btnNight.setImageResource(night ? R.drawable.ic_sun : R.drawable.ic_moon);
         btnNight.setContentDescription(getString(night
                 ? R.string.night_toggle_to_day : R.string.night_toggle_to_night));
-    }
-
-    private void renderBackupHint(long now) {
-        long last = AppPrefs.lastBackupAt(this);
-        boolean show = isToday() && recentState != null && recentState.hasAnyRecords()
-                && BackupPolicy.shouldRemind(last, AppPrefs.backupSnoozedUntil(this), now, true);
-        backupHint.setVisibility(show ? View.VISIBLE : View.GONE);
-        if (!show) return;
-        if (last <= 0) {
-            backupHintText.setText(R.string.backup_hint_never);
-        } else {
-            long days = Math.max(1L, (now - last) / (24L * 60 * 60 * 1000));
-            backupHintText.setText(getString(R.string.backup_hint_days, (int) days));
-        }
     }
 
     private boolean isToday() {
@@ -338,14 +308,11 @@ public final class TodayActivity extends BaseActivity implements BaseRecordDialo
         boolean changedDay = lastRenderedDay != dayData.dayStart;
         lastRenderedDay = dayData.dayStart;
         allTimelineItems.clear();
-        // Ongoing sleep is a normal, filterable timeline row now. The fixed recent strip
-        // still keeps "sleeping now" visible when the list is scrolled away.
+        // Ongoing sleep is a normal, filterable timeline row.
         allTimelineItems.addAll(TimelineBuilder.build(dayData, true));
-        renderSummary(dayData);
-        renderRecent(snapshot.recent, snapshot.now);
+        renderActivity(snapshot.recent, snapshot.now);
         renderSleepButton(dayData);
         renderTimeline();
-        renderBackupHint(snapshot.now);
         if (changedDay) list.setSelectionFromTop(0, 0);
     }
 
@@ -358,157 +325,142 @@ public final class TodayActivity extends BaseActivity implements BaseRecordDialo
         if (dayData == null) return;
         List<TimelineItem> visible = activeFilter.apply(allTimelineItems);
         adapter.setData(visible, dayData.dayEnd);
-        filterTabs.setCounts(RecordFilter.counts(allTimelineItems));
+        if (activeFilter == RecordFilter.ALL) {
+            filterNote.setVisibility(View.GONE);
+        } else {
+            filterNote.setVisibility(View.VISIBLE);
+            filterNote.setText(getString(R.string.filter_only_note, filterLabel(activeFilter)));
+        }
         if (!visible.isEmpty()) {
             emptyState.setVisibility(View.GONE);
             return;
         }
         emptyState.setVisibility(View.VISIBLE);
-        emptyState.setText(allTimelineItems.isEmpty()
-                ? R.string.empty_day : R.string.empty_filtered);
+        emptyState.setText(emptyTextForFilter());
     }
 
-    private void renderSummary(DayData data) {
-        DailySummary s = data.summary;
-        feedValue.setText(s.feeding.totalCount + " 次");
-        if (s.feeding.totalCount == 0) {
-            feedSub.setText(R.string.nothing_yet);
-        } else {
-            List<String> parts = new ArrayList<>();
-            if (s.feeding.measuredCount > 0) parts.add("已记 " + s.feeding.measuredMl + " ml");
-            if (s.feeding.unmeasuredCount > 0) {
-                parts.add("未记录奶量 " + s.feeding.unmeasuredCount + " 次");
-            }
-            feedSub.setText(RecordText.join(" · ", parts));
+    private String filterLabel(RecordFilter filter) {
+        if (filter == RecordFilter.FEEDING) return getString(R.string.filter_feeding);
+        if (filter == RecordFilter.DIAPER) return getString(R.string.filter_diaper);
+        if (filter == RecordFilter.SLEEP) return getString(R.string.filter_sleep);
+        return getString(R.string.filter_all);
+    }
+
+    private int emptyTextForFilter() {
+        if (allTimelineItems.isEmpty()) return R.string.empty_day;
+        if (activeFilter == RecordFilter.FEEDING) return R.string.empty_filtered_feeding;
+        if (activeFilter == RecordFilter.DIAPER) return R.string.empty_filtered_diaper;
+        if (activeFilter == RecordFilter.SLEEP) return R.string.empty_filtered_sleep;
+        return R.string.empty_filtered;
+    }
+
+    /** One activity card combines the selected day's total with the latest fact from history. */
+    private void renderActivity(RecentState recent, long now) {
+        boolean today = isToday();
+        DailySummary s = dayData.summary;
+        String prefix = getString(today ? R.string.today : R.string.day_word);
+        activityTitle.setText(today ? R.string.activity_title_today : R.string.activity_title_day);
+
+        String feedToday = getString(R.string.activity_count, prefix, s.feeding.totalCount);
+        if (s.feeding.measuredCount > 0) {
+            feedToday = getString(R.string.activity_feed_measured, feedToday, s.feeding.measuredMl);
+        }
+        if (s.feeding.unmeasuredCount > 0) {
+            feedToday = getString(R.string.activity_feed_unmeasured, feedToday,
+                    s.feeding.unmeasuredCount);
+        }
+        activityFeedToday.setText(feedToday);
+        activityDiaperToday.setText(getString(R.string.activity_diaper_counts, prefix,
+                s.diaper.urineCount, s.diaper.stoolCount));
+        String sleepToday = getString(R.string.activity_sleep_total, prefix,
+                TimeUtils.duration(s.sleep.totalMs));
+        if (s.sleep.carriedInMs > 0) {
+            sleepToday = getString(R.string.activity_sleep_carried, sleepToday,
+                    TimeUtils.compactDuration(s.sleep.carriedInMs));
+        }
+        activitySleepToday.setText(sleepToday);
+
+        if (!today) {
+            // "上次" is live history, not the selected day. Avoid mixing it into past days.
+            activityFeedLast.setVisibility(View.GONE);
+            activityDiaperLast.setVisibility(View.GONE);
+            activitySleepLast.setVisibility(View.GONE);
+            setActivityDescription(activityFeedRow, R.string.summary_feeding, feedToday, null);
+            setActivityDescription(activityDiaperRow, R.string.action_diaper,
+                    activityDiaperToday.getText().toString(), null);
+            setActivityDescription(activitySleepRow, R.string.summary_sleep, sleepToday, null);
+            return;
         }
 
-        urineValue.setText(s.diaper.urineCount + " 次");
-        urineSub.setText(s.diaper.urineCount == 0 ? getString(R.string.nothing_yet)
-                : levelsText(s.diaper.urineLevels));
-        stoolValue.setText(s.diaper.stoolCount + " 次");
-        if (s.diaper.stoolCount == 0) {
-            stoolSub.setText(R.string.nothing_yet);
-        } else {
-            String stoolColors = RecordText.shortStoolColors(s.diaper.stoolColorCounts);
-            stoolSub.setText(stoolColors.isEmpty() ? getString(R.string.stool_color_unrecorded)
-                    : stoolColors);
-        }
-
-        renderSleepTotal(s.sleep);
-        setSummaryDescription(R.id.summaryFeed, "吃奶，" + feedValue.getText() + "，" + feedSub.getText());
-        setSummaryDescription(R.id.summaryUrine, "小便，" + urineValue.getText() + "，" + urineSub.getText());
-        setSummaryDescription(R.id.summaryStool, "大便，" + stoolValue.getText() + "，" + stoolSub.getText());
-        setSummaryDescription(R.id.summarySleep, "睡眠，" + sleepValue.getText() + "，" + sleepSub.getText());
-    }
-
-    private void renderSleepTotal(DailySummary.Sleep sleep) {
-        long totalMs = sleep.totalMs;
-        long minutes = Math.max(0, totalMs) / TimeUtils.MINUTE_MS;
-        long hours = minutes / 60;
-        long rest = minutes % 60;
-        if (totalMs <= 0) {
-            sleepValue.setText("0 分");
-        } else if (hours > 0) {
-            sleepValue.setText(hours + " 小时");
-        } else if (minutes > 0) {
-            sleepValue.setText(minutes + " 分钟");
-        } else {
-            sleepValue.setText("不足1分");
-        }
-        if (sleep.totalMs <= 0) {
-            sleepSub.setText(R.string.nothing_yet);
-        } else {
-            List<String> parts = new ArrayList<>();
-            if (hours > 0 && rest > 0) parts.add(rest + " 分");
-            if (sleep.ongoingMs > 0) parts.add("含进行中");
-            if (sleep.carriedInMs > 0) parts.add("含昨夜 " + TimeUtils.compactDuration(sleep.carriedInMs));
-            if (parts.isEmpty()) parts.add("已计入当天");
-            sleepSub.setText(RecordText.join(" · ", parts));
-        }
-    }
-
-    private void setSummaryDescription(int id, String text) {
-        header.findViewById(id).setContentDescription(text + "，全天汇总，打开当日统计");
-    }
-
-    private String levelsText(int[] levels) {
-        List<String> parts = new ArrayList<>();
-        if (levels[1] > 0) parts.add("少 " + levels[1]);
-        if (levels[2] > 0) parts.add("中 " + levels[2]);
-        if (levels[3] > 0) parts.add("多 " + levels[3]);
-        if (levels[0] > 0) parts.add("未记录 " + levels[0]);
-        return RecordText.join(" · ", parts);
-    }
-
-    private void renderRecent(RecentState recent, long now) {
-        boolean show = isToday() && recent != null && recent.hasAnyRecords();
-        recentCard.setVisibility(show ? View.VISIBLE : View.GONE);
-        if (!show) return;
-
+        String feedLast;
         if (recent.lastFeeding == null) {
-            recentFeedValue.setText(R.string.recent_empty);
-            recentFeedSub.setText(R.string.recent_unknown);
-            recentFeedLabel.setText(R.string.recent_feeding_label);
+            feedLast = getString(R.string.activity_last_none);
         } else {
             FeedingRecord f = recent.lastFeeding;
-            recentFeedLabel.setText(R.string.recent_feeding_label);
-            recentFeedValue.setText(TimeUtils.relativeAgo(f.occurredAt, now));
-            String sub;
-            if (f.isDirect()) {
-                sub = "亲喂";
-                if (f.durationMin != null) sub += " · " + f.durationMin + " 分钟";
-                else if (f.amountMl != null) sub += " · " + f.amountMl + " ml";
-            } else {
-                sub = "瓶喂" + (f.amountMl == null ? " · 奶量未记录" : " · " + f.amountMl + " ml");
-            }
-            recentFeedSub.setText(sub);
+            feedLast = getString(R.string.activity_last_feeding,
+                    TimeUtils.relativeAgo(f.occurredAt, now), feedingDetail(f));
         }
-        setRecentDescription(R.id.recentFeed, recentFeedLabel, recentFeedValue, recentFeedSub);
+        activityFeedLast.setText(feedLast);
+        activityFeedLast.setVisibility(View.VISIBLE);
 
+        String diaperLast;
         if (recent.lastDiaper == null) {
-            recentDiaperValue.setText(R.string.recent_empty);
-            recentDiaperSub.setText(R.string.recent_unknown);
-            recentDiaperLabel.setText(R.string.recent_diaper_label);
+            diaperLast = getString(R.string.activity_last_none);
         } else {
-            recentDiaperLabel.setText(R.string.recent_diaper_label);
-            recentDiaperValue.setText(TimeUtils.relativeAgo(recent.lastDiaper.occurredAt, now));
-            recentDiaperSub.setText(RecordText.diaperText(recent.lastDiaper));
+            DiaperRecord d = recent.lastDiaper;
+            diaperLast = getString(R.string.activity_last_diaper,
+                    TimeUtils.relativeAgo(d.occurredAt, now), RecordText.diaperText(d));
         }
-        setRecentDescription(R.id.recentDiaper, recentDiaperLabel, recentDiaperValue, recentDiaperSub);
+        activityDiaperLast.setText(diaperLast);
+        activityDiaperLast.setVisibility(View.VISIBLE);
 
+        String sleepLast;
         if (recent.activeSleep != null) {
             SleepRecord active = recent.activeSleep;
-            recentSleepLabel.setText(R.string.recent_sleep_active_label);
-            recentSleepValue.setText(getString(R.string.recent_ongoing_prefix)
-                    + TimeUtils.duration(Math.max(0, now - active.startAt)));
             String started = TimeUtils.isSameDay(active.startAt, now)
-                    ? getString(R.string.recent_sleep_started, TimeUtils.time(active.startAt))
-                    : TimeUtils.monthDay(active.startAt) + " " + TimeUtils.time(active.startAt) + " 开始";
-            recentSleepSub.setText(started);
+                    ? TimeUtils.time(active.startAt)
+                    : TimeUtils.monthDay(active.startAt) + " " + TimeUtils.time(active.startAt);
+            sleepLast = getString(R.string.activity_sleep_now,
+                    TimeUtils.duration(Math.max(0, now - active.startAt)), started);
         } else if (recent.lastWakeAt != null) {
             long awakeMs = Math.max(0, now - recent.lastWakeAt);
             if (awakeMs < 24L * 60 * 60 * 1000) {
-                recentSleepLabel.setText(R.string.recent_sleep_awake_label);
-                recentSleepValue.setText(TimeUtils.duration(awakeMs));
-                recentSleepSub.setText(getString(R.string.recent_awake_since,
-                        TimeUtils.time(recent.lastWakeAt)));
+                String woke = TimeUtils.isSameDay(recent.lastWakeAt, now)
+                        ? TimeUtils.time(recent.lastWakeAt)
+                        : TimeUtils.monthDay(recent.lastWakeAt) + " " + TimeUtils.time(recent.lastWakeAt);
+                sleepLast = getString(R.string.activity_sleep_awake,
+                        TimeUtils.duration(awakeMs), woke);
             } else {
-                recentSleepLabel.setText(R.string.recent_sleep_label);
-                recentSleepValue.setText(R.string.recent_not_sleeping);
-                recentSleepSub.setText(getString(R.string.recent_sleep_last_woke,
-                        TimeUtils.monthDay(recent.lastWakeAt) + " " + TimeUtils.time(recent.lastWakeAt)));
+                sleepLast = getString(R.string.activity_sleep_old_wake,
+                        TimeUtils.monthDay(recent.lastWakeAt) + " " + TimeUtils.time(recent.lastWakeAt));
             }
         } else {
-            recentSleepLabel.setText(R.string.recent_sleep_label);
-            recentSleepValue.setText(R.string.recent_empty);
-            recentSleepSub.setText(R.string.recent_unknown);
+            sleepLast = getString(R.string.activity_sleep_none);
         }
-        setRecentDescription(R.id.recentSleep, recentSleepLabel, recentSleepValue, recentSleepSub);
+        activitySleepLast.setText(sleepLast);
+        activitySleepLast.setVisibility(View.VISIBLE);
+
+        setActivityDescription(activityFeedRow, R.string.summary_feeding, feedToday, feedLast);
+        setActivityDescription(activityDiaperRow, R.string.action_diaper,
+                activityDiaperToday.getText().toString(), diaperLast);
+        setActivityDescription(activitySleepRow, R.string.summary_sleep, sleepToday, sleepLast);
     }
 
-    private void setRecentDescription(int id, TextView label, TextView value, TextView sub) {
-        header.findViewById(id).setContentDescription(label.getText() + "，" + value.getText()
-                + "，" + sub.getText() + "，打开对应明细");
+    private String feedingDetail(FeedingRecord f) {
+        StringBuilder b = new StringBuilder(f.isDirect() ? "亲喂" : "瓶喂");
+        if (f.amountMl != null) {
+            b.append(" · ").append(f.amountMl).append(" ml");
+        } else if (!f.isDirect()) {
+            b.append(" · 奶量未记录");
+        }
+        if (f.durationMin != null) b.append(" · ").append(f.durationMin).append(" 分钟");
+        return b.toString();
+    }
+
+    private void setActivityDescription(View row, int labelRes, String today, String last) {
+        String description = getString(labelRes) + "，" + today
+                + (last == null ? "" : "，" + last) + "，打开当日统计";
+        row.setContentDescription(description);
     }
 
     private void renderSleepButton(DayData data) {
@@ -693,6 +645,7 @@ public final class TodayActivity extends BaseActivity implements BaseRecordDialo
     @Override
     protected void onSaveInstanceState(Bundle outState) {
         outState.putString(STATE_FILTER, activeFilter.name());
+        outState.putLong(STATE_DAY, selectedDay);
         super.onSaveInstanceState(outState);
     }
 

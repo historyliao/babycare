@@ -13,16 +13,11 @@
         android:paddingLeft="4dp"
         android:paddingRight="12dp">
 
-        <Button
+        <ImageButton
             android:id="@+id/btnBack"
-            style="@style/TopTextButton"
-            android:layout_width="48dp"
-            android:layout_height="48dp"
+            style="@style/TopIconButton"
             android:contentDescription="@string/back"
-            android:paddingLeft="0dp"
-            android:paddingRight="0dp"
-            android:text="‹"
-            android:textSize="30sp" />
+            android:src="@drawable/ic_chevron_left" />
 
         <TextView
             style="@style/TopBarTitle"

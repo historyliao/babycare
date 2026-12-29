@@ -51,13 +51,15 @@
         <item name="android:fontFamily">sans-serif-medium</item>
     </style>
 
-    <style name="DateArrowButton" parent="TopTextButton">
+    <style name="TopIconButton" parent="TopTextButton">
         <item name="android:layout_width">48dp</item>
         <item name="android:layout_height">48dp</item>
-        <item name="android:textSize">28sp</item>
-        <item name="android:fontFamily">sans-serif-light</item>
-        <item name="android:paddingLeft">0dp</item>
-        <item name="android:paddingRight">0dp</item>
+        <item name="android:paddingLeft">12dp</item>
+        <item name="android:paddingRight">12dp</item>
+        <item name="android:paddingTop">12dp</item>
+        <item name="android:paddingBottom">12dp</item>
+        <item name="android:scaleType">centerInside</item>
+        <item name="android:tint">?attr/brand</item>
     </style>
 
     <style name="FilterTab" parent="BaseButton">
@@ -67,6 +69,12 @@
         <item name="android:paddingLeft">3dp</item>
         <item name="android:paddingRight">3dp</item>
         <item name="android:textSize">14sp</item>
+    </style>
+
+    <style name="CompactFilterTab" parent="FilterTab">
+        <item name="android:textSize">13sp</item>
+        <item name="android:paddingLeft">2dp</item>
+        <item name="android:paddingRight">2dp</item>
     </style>
 
     <style name="PillButton" parent="TopTextButton">

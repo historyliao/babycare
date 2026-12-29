@@ -3,12 +3,15 @@ package com.babycare.app.ui;
 import android.app.AlertDialog;
 import android.app.DatePickerDialog;
 import android.content.Intent;
+import android.graphics.drawable.ColorDrawable;
 import android.os.Bundle;
 import android.os.Handler;
 import android.os.Looper;
 import android.view.View;
 import android.widget.Button;
 import android.widget.DatePicker;
+import android.widget.ImageButton;
+import android.widget.ImageView;
 import android.widget.ListView;
 import android.widget.TextView;
 
@@ -39,11 +42,14 @@ public final class StatsActivity extends BaseActivity implements BaseRecordDialo
     private ListView list;
     private RecordAdapter adapter;
     private View header;
-    private Button btnNextDate;
+    private ImageButton btnNextDate;
     private Button btnTodayJump;
     private TextView dateLabel;
-    private TextView feedHeadline, feedDetail, urineHeadline, urineDetail;
-    private TextView stoolHeadline, stoolDetail, sleepHeadline, sleepDetail, statsEmpty;
+    private TextView feedHeadline, feedDetail, diaperHeadline, diaperDetail;
+    private TextView sleepHeadline, sleepDetail, statsEmpty, statsFilterNote;
+    private View feedHeader, diaperHeader, sleepHeader;
+    private ImageView feedArrow, diaperArrow, sleepArrow;
+    private boolean feedOpen, diaperOpen, sleepOpen;
     private long selectedDay;
     private long loadToken;
     private DayData dayData;
@@ -77,32 +83,38 @@ public final class StatsActivity extends BaseActivity implements BaseRecordDialo
         }
 
         list = (ListView) findViewById(R.id.statsList);
+        list.setDivider(new ColorDrawable(color(R.attr.divider)));
+        list.setDividerHeight(dp(1));
         header = getLayoutInflater().inflate(R.layout.header_stats, list, false);
         list.addHeaderView(header, null, false);
         adapter = new RecordAdapter(this, this::editItem);
         list.setAdapter(adapter);
         bindViews();
-        ((TextView) findViewById(R.id.filterTitle)).setText(R.string.stats_records_title);
-        ((TextView) findViewById(R.id.filterScopeHint)).setText(R.string.filter_scope_stats);
-        filterTabs = new RecordFilterTabs(this, findViewById(R.id.filterDock), activeFilter,
+        filterTabs = new RecordFilterTabs(this, header, activeFilter,
                 filter -> onFilterChanged(filter));
         bindActions();
+        renderExpansion();
         renderDate();
     }
 
     private void bindViews() {
-        btnNextDate = (Button) findViewById(R.id.btnNextDate);
+        btnNextDate = (ImageButton) findViewById(R.id.btnNextDate);
         btnTodayJump = (Button) findViewById(R.id.btnTodayJump);
         dateLabel = (TextView) findViewById(R.id.dateLabel);
         feedHeadline = (TextView) header.findViewById(R.id.feedHeadline);
         feedDetail = (TextView) header.findViewById(R.id.feedDetail);
-        urineHeadline = (TextView) header.findViewById(R.id.urineHeadline);
-        urineDetail = (TextView) header.findViewById(R.id.urineDetail);
-        stoolHeadline = (TextView) header.findViewById(R.id.stoolHeadline);
-        stoolDetail = (TextView) header.findViewById(R.id.stoolDetail);
+        diaperHeadline = (TextView) header.findViewById(R.id.diaperHeadline);
+        diaperDetail = (TextView) header.findViewById(R.id.diaperDetail);
         sleepHeadline = (TextView) header.findViewById(R.id.sleepHeadline);
         sleepDetail = (TextView) header.findViewById(R.id.sleepDetail);
-        statsEmpty = (TextView) findViewById(R.id.statsEmpty);
+        statsEmpty = (TextView) header.findViewById(R.id.statsEmpty);
+        statsFilterNote = (TextView) header.findViewById(R.id.statsFilterNote);
+        feedHeader = header.findViewById(R.id.feedHeader);
+        diaperHeader = header.findViewById(R.id.diaperHeader);
+        sleepHeader = header.findViewById(R.id.sleepHeader);
+        feedArrow = (ImageView) header.findViewById(R.id.feedArrow);
+        diaperArrow = (ImageView) header.findViewById(R.id.diaperArrow);
+        sleepArrow = (ImageView) header.findViewById(R.id.sleepArrow);
     }
 
     private void bindActions() {
@@ -115,6 +127,33 @@ public final class StatsActivity extends BaseActivity implements BaseRecordDialo
             refresh();
         });
         dateLabel.setOnClickListener(v -> pickDate());
+        feedHeader.setOnClickListener(v -> {
+            feedOpen = !feedOpen;
+            renderExpansion();
+        });
+        diaperHeader.setOnClickListener(v -> {
+            diaperOpen = !diaperOpen;
+            renderExpansion();
+        });
+        sleepHeader.setOnClickListener(v -> {
+            sleepOpen = !sleepOpen;
+            renderExpansion();
+        });
+    }
+
+    private void renderExpansion() {
+        feedDetail.setVisibility(feedOpen ? View.VISIBLE : View.GONE);
+        diaperDetail.setVisibility(diaperOpen ? View.VISIBLE : View.GONE);
+        sleepDetail.setVisibility(sleepOpen ? View.VISIBLE : View.GONE);
+        feedArrow.setRotation(feedOpen ? 90f : 0f);
+        diaperArrow.setRotation(diaperOpen ? 90f : 0f);
+        sleepArrow.setRotation(sleepOpen ? 90f : 0f);
+        feedHeader.setContentDescription(feedHeadline.getText().toString()
+                + getString(feedOpen ? R.string.stats_collapse : R.string.stats_expand));
+        diaperHeader.setContentDescription(diaperHeadline.getText().toString()
+                + getString(diaperOpen ? R.string.stats_collapse : R.string.stats_expand));
+        sleepHeader.setContentDescription(sleepHeadline.getText().toString()
+                + getString(sleepOpen ? R.string.stats_collapse : R.string.stats_expand));
     }
 
     private boolean isToday() {
@@ -198,45 +237,80 @@ public final class StatsActivity extends BaseActivity implements BaseRecordDialo
         if (dayData == null) return;
         List<TimelineItem> visible = activeFilter.apply(allTimelineItems);
         adapter.setData(visible, dayData.dayEnd);
-        filterTabs.setCounts(RecordFilter.counts(allTimelineItems));
+        if (activeFilter == RecordFilter.ALL) {
+            statsFilterNote.setVisibility(View.GONE);
+        } else {
+            statsFilterNote.setVisibility(View.VISIBLE);
+            statsFilterNote.setText(getString(R.string.filter_only_note, filterLabel(activeFilter)));
+        }
         if (!visible.isEmpty()) {
             statsEmpty.setVisibility(View.GONE);
             return;
         }
         statsEmpty.setVisibility(View.VISIBLE);
-        statsEmpty.setText(allTimelineItems.isEmpty()
-                ? R.string.stats_records_empty : R.string.empty_filtered);
+        statsEmpty.setText(emptyTextForFilter());
+    }
+
+    private String filterLabel(RecordFilter filter) {
+        if (filter == RecordFilter.FEEDING) return getString(R.string.filter_feeding);
+        if (filter == RecordFilter.DIAPER) return getString(R.string.filter_diaper);
+        if (filter == RecordFilter.SLEEP) return getString(R.string.filter_sleep);
+        return getString(R.string.filter_all);
+    }
+
+    private int emptyTextForFilter() {
+        if (allTimelineItems.isEmpty()) return R.string.stats_records_empty;
+        if (activeFilter == RecordFilter.FEEDING) return R.string.empty_filtered_feeding;
+        if (activeFilter == RecordFilter.DIAPER) return R.string.empty_filtered_diaper;
+        if (activeFilter == RecordFilter.SLEEP) return R.string.empty_filtered_sleep;
+        return R.string.empty_filtered;
     }
 
     private void renderSummaries(DailySummary s) {
         DailySummary.Feeding f = s.feeding;
-        feedHeadline.setText(f.totalCount + " 次 · 已记录 " + f.measuredMl + " ml");
+        feedHeadline.setText(getString(R.string.stats_feed_headline, f.totalCount, f.measuredMl));
         if (f.totalCount == 0) {
             feedDetail.setText("这一天还没有吃奶记录。");
         } else {
             List<String> lines = new ArrayList<>();
             if (f.bottleCount > 0) {
                 lines.add("瓶喂 " + f.bottleCount + " 次" + (f.bottleUnmeasured > 0
-                        ? "，其中 " + f.bottleUnmeasured + " 次未记录奶量" : "，均有奶量记录"));
+                        ? " · " + f.bottleUnmeasured + " 次奶量未记录" : " · 均有奶量记录"));
             }
             if (f.directCount > 0) {
                 lines.add("亲喂 " + f.directCount + " 次" + (f.directUnmeasured > 0
-                        ? "，其中 " + f.directUnmeasured + " 次未记录奶量（不按 0 ml 计入合计）" : ""));
+                        ? " · " + f.directUnmeasured + " 次奶量未记录" : ""));
             }
-            lines.add("合计只累加明确填写的奶量；另有 " + f.unmeasuredCount + " 次奶量未记录。");
+            lines.add("奶量合计只累加明确填写的 ml。");
             feedDetail.setText(RecordText.join("\n", lines));
         }
 
         DailySummary.Diaper d = s.diaper;
-        urineHeadline.setText(d.urineCount + " 次");
-        urineDetail.setText(d.urineCount == 0 ? "这一天还没有小便记录。"
-                : distribution(d.urineLevels));
-        stoolHeadline.setText(d.stoolCount + " 次");
-        stoolDetail.setText(d.stoolCount == 0 ? "这一天还没有大便记录。"
-                : stoolDistribution(d));
+        diaperHeadline.setText(getString(R.string.stats_diaper_headline,
+                d.urineCount, d.stoolCount));
+        List<String> diaperLines = new ArrayList<>();
+        if (d.urineCount == 0) {
+            diaperLines.add("小便：还没有记录。");
+        } else {
+            diaperLines.add(getString(R.string.stats_urine_line,
+                    d.urineLevels[1], d.urineLevels[2], d.urineLevels[3], d.urineLevels[0]));
+        }
+        if (d.stoolCount == 0) {
+            diaperLines.add("大便：还没有记录。");
+        } else {
+            diaperLines.add(getString(R.string.stats_stool_line,
+                    d.stoolLevels[1], d.stoolLevels[2], d.stoolLevels[3], d.stoolLevels[0]));
+            String colors = RecordText.stoolColorDetail(d.stoolColorCounts);
+            diaperLines.add("颜色：" + (colors.isEmpty() ? "均未记录" : colors));
+        }
+        if (d.urineCount + d.stoolCount > 0) {
+            diaperLines.add("少/中/多是量级，单位是“次”，不是毫升或克。");
+        }
+        diaperDetail.setText(RecordText.join("\n", diaperLines));
 
         DailySummary.Sleep sl = s.sleep;
-        sleepHeadline.setText(sl.totalMs <= 0 ? "0 分钟" : TimeUtils.duration(sl.totalMs));
+        sleepHeadline.setText(getString(R.string.stats_sleep_headline,
+                TimeUtils.duration(sl.totalMs)));
         if (sl.totalMs <= 0) {
             sleepDetail.setText("这一天的统计区间内没有睡眠记录。\n合计只计算与当天重叠的实际睡眠时间。");
         } else {
@@ -251,20 +325,7 @@ public final class StatsActivity extends BaseActivity implements BaseRecordDialo
             lines.add("合计取每个睡眠区间与当天的重叠部分。");
             sleepDetail.setText(RecordText.join("\n", lines));
         }
-    }
-
-    private String distribution(int[] levels) {
-        return "少 " + levels[1] + " · 中 " + levels[2] + " · 多 " + levels[3]
-                + " · 未记录量级 " + levels[0]
-                + "\n少/中/多是量级，单位是“次”，不是毫升或克。";
-    }
-
-    private String stoolDistribution(DailySummary.Diaper d) {
-        String colors = RecordText.stoolColorDetail(d.stoolColorCounts);
-        return "少 " + d.stoolLevels[1] + " · 中 " + d.stoolLevels[2] + " · 多 " + d.stoolLevels[3]
-                + " · 未记录量级 " + d.stoolLevels[0]
-                + "\n颜色：" + (colors.isEmpty() ? "均未记录" : colors)
-                + "\n少/中/多是量级，单位是“次”，不是毫升或克。";
+        renderExpansion();
     }
 
     private void editItem(TimelineItem item) {

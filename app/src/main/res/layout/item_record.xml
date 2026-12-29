@@ -2,37 +2,50 @@
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
     android:layout_width="match_parent"
     android:layout_height="wrap_content"
-    android:background="@drawable/bg_card"
-    android:backgroundTint="?attr/cardBg"
+    android:background="@drawable/bg_banner"
+    android:backgroundTint="?attr/pageBg"
     android:clickable="true"
     android:focusable="true"
     android:gravity="center_vertical"
-    android:minHeight="62dp"
+    android:minHeight="60dp"
     android:orientation="horizontal"
-    android:paddingLeft="12dp"
-    android:paddingRight="12dp"
-    android:paddingTop="11dp"
-    android:paddingBottom="11dp">
+    android:paddingLeft="4dp"
+    android:paddingRight="4dp"
+    android:paddingTop="8dp"
+    android:paddingBottom="8dp">
 
     <TextView
         android:id="@+id/recordTime"
-        android:layout_width="45dp"
+        android:layout_width="44dp"
         android:layout_height="wrap_content"
         android:textColor="?attr/textSecondary"
         android:textSize="13sp" />
 
-    <View
-        android:id="@+id/recordMarker"
-        android:layout_width="8dp"
-        android:layout_height="8dp"
-        android:layout_marginLeft="2dp"
-        android:layout_marginRight="10dp"
-        android:background="@drawable/bg_circle" />
+    <FrameLayout
+        android:layout_width="20dp"
+        android:layout_height="match_parent">
+
+        <View
+            android:id="@+id/recordRail"
+            android:layout_width="1dp"
+            android:layout_height="match_parent"
+            android:layout_gravity="center_horizontal"
+            android:background="@drawable/bg_rail"
+            android:backgroundTint="?attr/divider" />
+
+        <View
+            android:id="@+id/recordMarker"
+            android:layout_width="9dp"
+            android:layout_height="9dp"
+            android:layout_gravity="center"
+            android:background="@drawable/bg_circle" />
+    </FrameLayout>
 
     <LinearLayout
         android:layout_width="0dp"
         android:layout_height="wrap_content"
         android:layout_weight="1"
+        android:layout_marginLeft="4dp"
         android:orientation="vertical">
 
         <TextView
@@ -52,4 +65,3 @@
             android:textSize="13sp" />
     </LinearLayout>
 </LinearLayout>
-

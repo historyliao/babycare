@@ -22,35 +22,16 @@
             android:fontFamily="sans-serif-medium"
             android:textColor="?attr/textPrimary" />
 
-        <Button
-            android:id="@+id/btnStats"
-            style="@style/TopTextButton"
-            android:layout_width="wrap_content"
-            android:layout_height="48dp"
-            android:text="@string/nav_stats" />
-
-        <Button
-            android:id="@+id/btnGrowth"
-            style="@style/TopTextButton"
-            android:layout_width="wrap_content"
-            android:layout_height="48dp"
-            android:text="@string/nav_growth" />
-
-        <Button
-            android:id="@+id/btnSettings"
-            style="@style/TopTextButton"
-            android:layout_width="wrap_content"
-            android:layout_height="48dp"
-            android:text="@string/nav_settings" />
-
-        <Button
+        <ImageButton
             android:id="@+id/btnNight"
-            style="@style/TopTextButton"
-            android:layout_width="48dp"
-            android:layout_height="48dp"
-            android:paddingLeft="0dp"
-            android:paddingRight="0dp"
-            android:textSize="20sp" />
+            style="@style/TopIconButton"
+            android:src="@drawable/ic_moon" />
+
+        <ImageButton
+            android:id="@+id/btnMore"
+            style="@style/TopIconButton"
+            android:contentDescription="@string/more_menu_description"
+            android:src="@drawable/ic_more" />
     </LinearLayout>
 
     <LinearLayout
@@ -61,11 +42,11 @@
         android:paddingLeft="6dp"
         android:paddingRight="6dp">
 
-        <Button
+        <ImageButton
             android:id="@+id/btnPrevDate"
-            style="@style/DateArrowButton"
+            style="@style/TopIconButton"
             android:contentDescription="@string/previous_day"
-            android:text="‹" />
+            android:src="@drawable/ic_chevron_left" />
 
         <TextView
             android:id="@+id/dateLabel"
@@ -88,11 +69,11 @@
             android:minHeight="36dp"
             android:text="@string/today" />
 
-        <Button
+        <ImageButton
             android:id="@+id/btnNextDate"
-            style="@style/DateArrowButton"
+            style="@style/TopIconButton"
             android:contentDescription="@string/next_day"
-            android:text="›" />
+            android:src="@drawable/ic_chevron_right" />
     </LinearLayout>
 
     <ListView
@@ -103,69 +84,12 @@
         android:cacheColorHint="@android:color/transparent"
         android:clipToPadding="false"
         android:divider="@android:color/transparent"
-        android:dividerHeight="8dp"
+        android:dividerHeight="1dp"
         android:listSelector="@android:color/transparent"
         android:paddingLeft="16dp"
         android:paddingRight="16dp"
         android:paddingBottom="8dp"
         android:scrollbarStyle="outsideOverlay" />
-
-    <TextView
-        android:id="@+id/emptyState"
-        android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:layout_marginLeft="16dp"
-        android:layout_marginTop="12dp"
-        android:layout_marginRight="16dp"
-        android:layout_marginBottom="10dp"
-        android:gravity="center"
-        android:lineSpacingExtra="5dp"
-        android:text="@string/empty_day"
-        android:textColor="?attr/textSecondary"
-        android:textSize="15sp"
-        android:visibility="gone" />
-
-    <include layout="@layout/view_filter_dock" />
-
-    <LinearLayout
-        android:id="@+id/backupHint"
-        android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:layout_marginLeft="16dp"
-        android:layout_marginRight="16dp"
-        android:layout_marginBottom="2dp"
-        android:background="@drawable/bg_banner"
-        android:backgroundTint="?attr/cardBg"
-        android:gravity="center_vertical"
-        android:minHeight="48dp"
-        android:orientation="horizontal"
-        android:paddingLeft="12dp"
-        android:paddingRight="2dp"
-        android:visibility="gone">
-
-        <TextView
-            android:id="@+id/backupHintText"
-            android:layout_width="0dp"
-            android:layout_height="wrap_content"
-            android:layout_weight="1"
-            android:lineSpacingExtra="1dp"
-            android:textColor="?attr/textPrimary"
-            android:textSize="13sp" />
-
-        <Button
-            android:id="@+id/btnBackupGo"
-            style="@style/TopTextButton"
-            android:layout_width="wrap_content"
-            android:layout_height="48dp"
-            android:text="@string/backup_go" />
-
-        <Button
-            android:id="@+id/btnBackupSnooze"
-            style="@style/TopTextButton"
-            android:layout_width="wrap_content"
-            android:layout_height="48dp"
-            android:text="@string/backup_later" />
-    </LinearLayout>
 
     <LinearLayout
         android:id="@+id/undoBar"

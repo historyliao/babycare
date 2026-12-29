@@ -40,7 +40,7 @@ public final class SettingsActivity extends BaseActivity {
     private Switch nightSwitch;
     private TextView localCounts;
     private TextView backupStatus;
-    private TextView versionText;
+    private TextView aboutSummary;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -50,12 +50,20 @@ public final class SettingsActivity extends BaseActivity {
         nightSwitch = (Switch) findViewById(R.id.nightSwitch);
         localCounts = (TextView) findViewById(R.id.localCounts);
         backupStatus = (TextView) findViewById(R.id.backupStatus);
-        versionText = (TextView) findViewById(R.id.versionText);
+        aboutSummary = (TextView) findViewById(R.id.aboutSummary);
 
         findViewById(R.id.btnBack).setOnClickListener(v -> finish());
-        TextView rules = (TextView) findViewById(R.id.rulesText);
-        rules.setText(join(getResources().getStringArray(R.array.rules), "\n\n"));
-        versionText.setText(getString(R.string.version_line, versionName()));
+        aboutSummary.setText(getString(R.string.about_row_summary, versionName()));
+        findViewById(R.id.rowRules).setOnClickListener(v -> {
+            Intent intent = new Intent(this, InfoActivity.class);
+            intent.putExtra(InfoActivity.EXTRA_INFO, InfoActivity.INFO_RULES);
+            startActivity(intent);
+        });
+        findViewById(R.id.rowAbout).setOnClickListener(v -> {
+            Intent intent = new Intent(this, InfoActivity.class);
+            intent.putExtra(InfoActivity.EXTRA_INFO, InfoActivity.INFO_ABOUT);
+            startActivity(intent);
+        });
 
         nightSwitch.setChecked(ThemeManager.isNight(this));
         nightSwitch.setOnCheckedChangeListener((buttonView, checked) -> {
@@ -74,15 +82,6 @@ public final class SettingsActivity extends BaseActivity {
         } catch (Exception e) {
             return "0.1.0";
         }
-    }
-
-    private static String join(String[] parts, String delimiter) {
-        StringBuilder b = new StringBuilder();
-        for (int i = 0; i < parts.length; i++) {
-            if (i > 0) b.append(delimiter);
-            b.append(parts[i]);
-        }
-        return b.toString();
     }
 
     private void refreshCounts() {

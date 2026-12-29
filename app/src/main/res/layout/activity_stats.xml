@@ -13,16 +13,11 @@
         android:paddingLeft="4dp"
         android:paddingRight="12dp">
 
-        <Button
+        <ImageButton
             android:id="@+id/btnBack"
-            style="@style/TopTextButton"
-            android:layout_width="48dp"
-            android:layout_height="48dp"
+            style="@style/TopIconButton"
             android:contentDescription="@string/back"
-            android:paddingLeft="0dp"
-            android:paddingRight="0dp"
-            android:text="‹"
-            android:textSize="30sp" />
+            android:src="@drawable/ic_chevron_left" />
 
         <TextView
             style="@style/TopBarTitle"
@@ -41,11 +36,11 @@
         android:paddingLeft="6dp"
         android:paddingRight="6dp">
 
-        <Button
+        <ImageButton
             android:id="@+id/btnPrevDate"
-            style="@style/DateArrowButton"
+            style="@style/TopIconButton"
             android:contentDescription="@string/previous_day"
-            android:text="‹" />
+            android:src="@drawable/ic_chevron_left" />
 
         <TextView
             android:id="@+id/dateLabel"
@@ -67,11 +62,11 @@
             android:minHeight="36dp"
             android:text="@string/today" />
 
-        <Button
+        <ImageButton
             android:id="@+id/btnNextDate"
-            style="@style/DateArrowButton"
+            style="@style/TopIconButton"
             android:contentDescription="@string/next_day"
-            android:text="›" />
+            android:src="@drawable/ic_chevron_right" />
     </LinearLayout>
 
     <ListView
@@ -88,20 +83,4 @@
         android:paddingRight="16dp"
         android:paddingBottom="14dp"
         android:scrollbarStyle="outsideOverlay" />
-
-    <TextView
-        android:id="@+id/statsEmpty"
-        android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:layout_marginLeft="16dp"
-        android:layout_marginTop="8dp"
-        android:layout_marginRight="16dp"
-        android:layout_marginBottom="6dp"
-        android:gravity="center"
-        android:text="@string/stats_records_empty"
-        android:textColor="?attr/textSecondary"
-        android:textSize="15sp"
-        android:visibility="gone" />
-
-    <include layout="@layout/view_filter_dock" />
 </LinearLayout>
