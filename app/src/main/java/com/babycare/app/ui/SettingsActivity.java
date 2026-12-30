@@ -52,7 +52,6 @@ public final class SettingsActivity extends BaseActivity {
         backupStatus = (TextView) findViewById(R.id.backupStatus);
         aboutSummary = (TextView) findViewById(R.id.aboutSummary);
 
-        findViewById(R.id.btnBack).setOnClickListener(v -> finish());
         aboutSummary.setText(getString(R.string.about_row_summary, versionName()));
         findViewById(R.id.rowRules).setOnClickListener(v -> {
             Intent intent = new Intent(this, InfoActivity.class);

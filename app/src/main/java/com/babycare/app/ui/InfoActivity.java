@@ -15,7 +15,6 @@ public final class InfoActivity extends BaseActivity {
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
         setContentView(R.layout.activity_info);
-        findViewById(R.id.btnBack).setOnClickListener(v -> finish());
         TextView title = (TextView) findViewById(R.id.infoTitle);
         TextView body = (TextView) findViewById(R.id.infoBody);
         int info = getIntent() == null ? INFO_RULES : getIntent().getIntExtra(EXTRA_INFO, INFO_RULES);

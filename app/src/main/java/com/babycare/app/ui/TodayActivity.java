@@ -44,7 +44,7 @@ public final class TodayActivity extends BaseActivity implements BaseRecordDialo
     private static final String STATE_FILTER = "today_filter";
     private static final String STATE_DAY = "today_selected_day";
     private static final int MENU_STATS = 1;
-    private static final int MENU_GROWTH = 2;
+    private static final int MENU_TRENDS = 2;
     private static final int MENU_SETTINGS = 3;
 
     private CareRepository repo;
@@ -178,16 +178,16 @@ public final class TodayActivity extends BaseActivity implements BaseRecordDialo
         PopupMenu popup = new PopupMenu(this, btnMore);
         Menu menu = popup.getMenu();
         menu.add(Menu.NONE, MENU_STATS, 0, R.string.nav_stats);
-        menu.add(Menu.NONE, MENU_GROWTH, 1, R.string.nav_growth);
+        menu.add(Menu.NONE, MENU_TRENDS, 1, R.string.nav_trends);
         menu.add(Menu.NONE, MENU_SETTINGS, 2, R.string.nav_settings);
         popup.setOnMenuItemClickListener(item -> {
             switch (item.getItemId()) {
                 case MENU_STATS:
                     openStats(selectedDay, RecordFilter.ALL);
                     return true;
-                case MENU_GROWTH:
+                case MENU_TRENDS:
                     clearUndo();
-                    startActivity(new Intent(this, GrowthActivity.class));
+                    startActivity(new Intent(this, TrendsActivity.class));
                     return true;
                 case MENU_SETTINGS:
                     clearUndo();
@@ -260,8 +260,7 @@ public final class TodayActivity extends BaseActivity implements BaseRecordDialo
         dateLabel.setContentDescription(getString(R.string.change_date) + "，" + dateLabel.getText());
         boolean today = isToday();
         btnTodayJump.setVisibility(today ? View.INVISIBLE : View.VISIBLE);
-        btnNextDate.setEnabled(!today);
-        btnNextDate.setAlpha(today ? 0.3f : 1f);
+        NavGuard.applyEdgeState(btnNextDate, !today);
         renderNightButton();
     }
 

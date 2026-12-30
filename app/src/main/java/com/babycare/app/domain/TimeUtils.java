@@ -35,6 +35,21 @@ public final class TimeUtils {
         return addDays(dayStart, 1);
     }
 
+    public static long addMonths(long time, int months) {
+        Calendar c = calendar(time);
+        c.add(Calendar.MONTH, months);
+        return c.getTimeInMillis();
+    }
+
+    public static int year(long millis) {
+        return calendar(millis).get(Calendar.YEAR);
+    }
+
+    public static String yearMonth(long millis) {
+        Calendar c = calendar(millis);
+        return c.get(Calendar.YEAR) + " 年 " + (c.get(Calendar.MONTH) + 1) + " 月";
+    }
+
     public static long atTime(long dayStart, int hour, int minute) {
         Calendar c = calendar(dayStart);
         c.set(Calendar.HOUR_OF_DAY, hour);

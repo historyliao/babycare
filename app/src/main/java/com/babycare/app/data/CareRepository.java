@@ -281,6 +281,28 @@ public final class CareRepository {
         return new DayData(dayStart, dayEnd, now, feedings, diapers, sleeps, active);
     }
 
+    /** Data needed by a trend range in one background call; no schema change is needed. */
+    public TrendRangeData loadRange(long startDay, long endDay, long now) {
+        long rangeStart = TimeUtils.startOfDay(startDay);
+        long rangeEnd = TimeUtils.nextDay(TimeUtils.startOfDay(endDay));
+        SQLiteDatabase db = helper.getReadableDatabase();
+        TrendRangeData out = new TrendRangeData();
+        out.feedings = queryFeedings(db, "occurred_at>=? AND occurred_at<?",
+                args(rangeStart, rangeEnd));
+        out.diapers = queryDiapers(db, "occurred_at>=? AND occurred_at<?",
+                args(rangeStart, rangeEnd));
+        out.sleeps = querySleeps(db, "start_at<? AND (end_at IS NULL OR end_at>?)",
+                args(rangeEnd, rangeStart));
+        return out;
+    }
+
+    /** Aggregated inputs for the chart range; kept here so Activities never touch SQLite. */
+    public static final class TrendRangeData {
+        public List<FeedingRecord> feedings = new ArrayList<>();
+        public List<DiaperRecord> diapers = new ArrayList<>();
+        public List<SleepRecord> sleeps = new ArrayList<>();
+    }
+
     public RecordCounts counts() {
         SQLiteDatabase db = helper.getReadableDatabase();
         RecordCounts counts = new RecordCounts();

@@ -118,7 +118,6 @@ public final class StatsActivity extends BaseActivity implements BaseRecordDialo
     }
 
     private void bindActions() {
-        findViewById(R.id.btnBack).setOnClickListener(v -> finish());
         findViewById(R.id.btnPrevDate).setOnClickListener(v -> changeDay(-1));
         btnNextDate.setOnClickListener(v -> changeDay(1));
         btnTodayJump.setOnClickListener(v -> {
@@ -193,8 +192,7 @@ public final class StatsActivity extends BaseActivity implements BaseRecordDialo
         dateLabel.setContentDescription(getString(R.string.change_date) + "，" + dateLabel.getText());
         boolean today = isToday();
         btnTodayJump.setVisibility(today ? View.INVISIBLE : View.VISIBLE);
-        btnNextDate.setEnabled(!today);
-        btnNextDate.setAlpha(today ? 0.3f : 1f);
+        NavGuard.applyEdgeState(btnNextDate, !today);
     }
 
     private void refresh() {

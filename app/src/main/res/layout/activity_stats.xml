@@ -10,21 +10,14 @@
         android:layout_height="52dp"
         android:gravity="center_vertical"
         android:orientation="horizontal"
-        android:paddingLeft="4dp"
+        android:paddingLeft="18dp"
         android:paddingRight="12dp">
-
-        <ImageButton
-            android:id="@+id/btnBack"
-            style="@style/TopIconButton"
-            android:contentDescription="@string/back"
-            android:src="@drawable/ic_chevron_left" />
 
         <TextView
             style="@style/TopBarTitle"
             android:layout_width="0dp"
             android:layout_height="wrap_content"
             android:layout_weight="1"
-            android:layout_marginLeft="4dp"
             android:text="@string/stats_title" />
     </LinearLayout>
 
@@ -38,7 +31,7 @@
 
         <ImageButton
             android:id="@+id/btnPrevDate"
-            style="@style/TopIconButton"
+            style="@style/DateSwitchButton"
             android:contentDescription="@string/previous_day"
             android:src="@drawable/ic_chevron_left" />
 
@@ -64,7 +57,7 @@
 
         <ImageButton
             android:id="@+id/btnNextDate"
-            style="@style/TopIconButton"
+            style="@style/DateSwitchButton"
             android:contentDescription="@string/next_day"
             android:src="@drawable/ic_chevron_right" />
     </LinearLayout>
