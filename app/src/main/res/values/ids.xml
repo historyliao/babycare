@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <item name="rowReminders" type="id" />
+    <item name="reminderDelete" type="id" />
+    <item name="reminderModeClock" type="id" />
+    <item name="reminderModeInterval" type="id" />
+    <item name="reminderWakeOnce" type="id" />
+    <item name="reminderWakeRepeat" type="id" />
+    <item name="reminderClockTime" type="id" />
+    <item name="reminderClockDate" type="id" />
+    <item name="reminderWeekdays" type="id" />
+    <item name="reminderDayFirst" type="id" />
+    <item name="reminderQuietToggle" type="id" />
+    <item name="reminderQuietStart" type="id" />
+    <item name="reminderQuietEnd" type="id" />
+    <item name="reminderPreviewNext" type="id" />
+    <item name="reminderPreviewNote" type="id" />
+</resources>

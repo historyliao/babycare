@@ -11,6 +11,7 @@ import com.babycare.app.domain.GrowthUnits;
 import com.babycare.app.domain.RecentState;
 import com.babycare.app.domain.StoolColors;
 import com.babycare.app.domain.TimeUtils;
+import com.babycare.app.model.AwakeRecord;
 import com.babycare.app.model.DiaperRecord;
 import com.babycare.app.model.FeedingRecord;
 import com.babycare.app.model.GrowthRecord;
@@ -24,18 +25,26 @@ public final class CareRepository {
     private static final long SLACK_MS = 60_000L;
     private static final long EARLIEST_TIME = 946684800000L;
     private final CareDatabase helper;
+    private Runnable onChanged = () -> {};
+    private long lastSleepId; // returned only after a committed sleep insert (all callers use one IO worker).
 
     public CareRepository(Context context) {
         helper = new CareDatabase(context);
     }
+
+    /** Called only after the SQLite mutation has committed; listeners reschedule outside this transaction. */
+    public void setOnChangedListener(Runnable listener) { onChanged = listener == null ? () -> {} : listener; }
+    private void changed() { onChanged.run(); }
 
     // ---- Feedings ---------------------------------------------------------
 
     public long addFeeding(FeedingRecord f) throws DataException {
         long now = System.currentTimeMillis();
         validateFeeding(f, now);
-        return helper.getWritableDatabase().insertOrThrow(CareDatabase.TABLE_FEEDING, null,
+        long id = helper.getWritableDatabase().insertOrThrow(CareDatabase.TABLE_FEEDING, null,
                 feedingValues(f, now, false));
+        changed();
+        return id;
     }
 
     public void updateFeeding(FeedingRecord f) throws DataException {
@@ -45,10 +54,12 @@ public final class CareRepository {
         int count = helper.getWritableDatabase().update(CareDatabase.TABLE_FEEDING,
                 feedingValues(f, now, true), "id=?", args(f.id));
         if (count != 1) throw new DataException("这条吃奶记录已不存在。");
+        changed();
     }
 
     public void deleteFeeding(long id) {
         helper.getWritableDatabase().delete(CareDatabase.TABLE_FEEDING, "id=?", args(id));
+        changed();
     }
 
     private void validateFeeding(FeedingRecord f, long now) throws DataException {
@@ -134,9 +145,8 @@ public final class CareRepository {
         try {
             ensureNoSleepOverlap(db, s, 0L);
             ContentValues v = sleepValues(s, now, false);
-            long id = db.insertOrThrow(CareDatabase.TABLE_SLEEP, null, v);
+            lastSleepId = db.insertOrThrow(CareDatabase.TABLE_SLEEP, null, v);
             db.setTransactionSuccessful();
-            return id;
         } catch (DataException e) {
             throw e;
         } catch (RuntimeException e) {
@@ -144,6 +154,8 @@ public final class CareRepository {
         } finally {
             db.endTransaction();
         }
+        changed();
+        return lastSleepId;
     }
 
     public void updateSleep(SleepRecord s) throws DataException {
@@ -165,10 +177,12 @@ public final class CareRepository {
         } finally {
             db.endTransaction();
         }
+        changed();
     }
 
     public void deleteSleep(long id) {
         helper.getWritableDatabase().delete(CareDatabase.TABLE_SLEEP, "id=?", args(id));
+        changed();
     }
 
     private void validateSleep(SleepRecord s, long now) throws DataException {
@@ -259,6 +273,17 @@ public final class CareRepository {
         if (time > now + SLACK_MS) throw new DataException(what + "时间不能晚于现在。");
     }
 
+    /** Adds an observation for elapsed-since-awake reminders; it is not a sleep interval or export record. */
+    public void addAwake(AwakeRecord record) throws DataException {
+        long now = System.currentTimeMillis();
+        validateEventTime(record.occurredAt, now, "醒着");
+        SQLiteDatabase db = helper.getWritableDatabase();
+        db.execSQL("CREATE TABLE IF NOT EXISTS reminder_awake (occurred_at INTEGER NOT NULL)");
+        ContentValues v = new ContentValues(); v.put("occurred_at", record.occurredAt);
+        db.insertOrThrow("reminder_awake", null, v);
+        changed();
+    }
+
     // ---- Queries ---------------------------------------------------------
 
     public DayData loadDay(long dayStart, long now) {
@@ -320,7 +345,10 @@ public final class CareRepository {
 
     /** Cross-history facts for the compact "recent" strip on today's page. */
     public RecentState loadRecentState() {
-        SQLiteDatabase db = helper.getReadableDatabase();
+        return loadRecentState(helper.getReadableDatabase());
+    }
+
+    public RecentState loadRecentState(SQLiteDatabase db) {
         RecentState out = new RecentState();
         List<FeedingRecord> feedings = queryFeedings(db, "1=1", new String[0]);
         if (!feedings.isEmpty()) out.lastFeeding = feedings.get(0);
@@ -334,6 +362,19 @@ public final class CareRepository {
         } finally {
             c.close();
         }
+        Cursor awake = null;
+        try {
+            awake = db.rawQuery("SELECT occurred_at FROM reminder_awake ORDER BY occurred_at DESC LIMIT 1", null);
+            if (awake.moveToFirst() && (out.lastWakeAt == null || awake.getLong(0) > out.lastWakeAt)) {
+                out.lastWakeAt = awake.getLong(0);
+                out.wakeIsObservation = true;
+            }
+        } catch (RuntimeException noTableYet) {
+            // A fresh/upgraded database is created lazily at the next manual wake observation.
+        } finally {
+            if (awake != null) awake.close();
+        }
+        if (out.activeSleep == null) out.lastAwakeAt = out.lastWakeAt;
         return out;
     }
 
@@ -396,6 +437,7 @@ public final class CareRepository {
         } finally {
             db.endTransaction();
         }
+        changed();
     }
 
     private List<FeedingRecord> queryFeedings(SQLiteDatabase db, String where, String[] selectionArgs) {

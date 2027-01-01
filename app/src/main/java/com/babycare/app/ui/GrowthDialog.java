@@ -75,7 +75,7 @@ public final class GrowthDialog extends BaseRecordDialog {
         target.measuredAt = measuredAt;
         target.heightMm = heightMm;
         target.weightG = weightG;
-        saveButton.setEnabled(false);
+        beginSave(saveButton);
         Async.run(new Async.Task<Void>() {
             @Override
             public Void call() throws Exception {
@@ -91,10 +91,9 @@ public final class GrowthDialog extends BaseRecordDialog {
 
             @Override
             public void onError(Throwable error) {
-                saveButton.setEnabled(true);
+                saveFailed(saveButton);
                 showError(error);
             }
         });
     }
 }
-

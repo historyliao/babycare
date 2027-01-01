@@ -62,7 +62,23 @@ public final class FeedingDialog extends BaseRecordDialog {
         }
         buildQuickAmounts();
         bindActions();
+        dirtyBaseline = currentFeeding();
     }
+
+    private String dirtyBaseline;
+    private String currentFeeding() {
+        return time.get() + "|" + direct.isChecked() + "|" + amountInput.getText().toString().trim()
+                + "|" + durationInput.getText().toString().trim();
+    }
+
+    @Override protected boolean recordDraftDirty() {
+        return dirtyBaseline != null && !dirtyBaseline.equals(currentFeeding());
+    }
+
+    @Override protected void onSavedDraft() {
+        dirtyBaseline = null;
+    }
+
 
     private void applyMethod() {
         amountSection.setVisibility(direct.isChecked() ? View.GONE : View.VISIBLE);
@@ -155,7 +171,7 @@ public final class FeedingDialog extends BaseRecordDialog {
         target.method = method;
         target.amountMl = amount;
         target.durationMin = duration;
-        saveButton.setEnabled(false);
+        beginSave(saveButton);
         Async.run(new Async.Task<Void>() {
             @Override
             public Void call() throws Exception {
@@ -175,7 +191,7 @@ public final class FeedingDialog extends BaseRecordDialog {
 
             @Override
             public void onError(Throwable error) {
-                saveButton.setEnabled(true);
+                saveFailed(saveButton);
                 showError(error);
             }
         });

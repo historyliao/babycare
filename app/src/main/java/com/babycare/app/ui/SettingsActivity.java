@@ -8,6 +8,7 @@ import android.content.DialogInterface;
 import android.content.Intent;
 import android.net.Uri;
 import android.os.Bundle;
+import android.view.View;
 import android.widget.Button;
 import android.widget.Switch;
 import android.widget.TextView;
@@ -41,6 +42,7 @@ public final class SettingsActivity extends BaseActivity {
     private TextView localCounts;
     private TextView backupStatus;
     private TextView aboutSummary;
+    private TextView remindersSummary;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -51,6 +53,9 @@ public final class SettingsActivity extends BaseActivity {
         localCounts = (TextView) findViewById(R.id.localCounts);
         backupStatus = (TextView) findViewById(R.id.backupStatus);
         aboutSummary = (TextView) findViewById(R.id.aboutSummary);
+        remindersSummary = (TextView) findViewById(R.id.remindersSummary);
+        View reminderRow = (View) remindersSummary.getParent().getParent();
+        reminderRow.setOnClickListener(v -> startActivity(new Intent(this, RemindersActivity.class)));
 
         aboutSummary.setText(getString(R.string.about_row_summary, versionName()));
         findViewById(R.id.rowRules).setOnClickListener(v -> {
@@ -124,7 +129,7 @@ public final class SettingsActivity extends BaseActivity {
         Intent intent = new Intent(Intent.ACTION_CREATE_DOCUMENT);
         intent.addCategory(Intent.CATEGORY_OPENABLE);
         intent.setType("application/json");
-        intent.putExtra(Intent.EXTRA_TITLE, "babycare-backup-" + fileTimestamp() + ".json");
+        intent.putExtra(Intent.EXTRA_TITLE, getString(R.string.export_filename_prefix) + "-" + fileTimestamp() + ".json");
         try {
             startActivityForResult(intent, REQ_EXPORT);
         } catch (ActivityNotFoundException e) {
@@ -357,6 +362,7 @@ public final class SettingsActivity extends BaseActivity {
         super.onResume();
         refreshCounts();
         refreshBackupStatus();
+        refreshReminders();
     }
 
     private static final class ImportPreview {
@@ -369,4 +375,25 @@ public final class SettingsActivity extends BaseActivity {
         CareRepository.RecordCounts counts;
         boolean nightMode;
     }
+    private void refreshReminders() {
+        com.babycare.app.reminder.ReminderService.Status status = com.babycare.app.reminder.ReminderService.reconcileNow(this);
+        View row = findViewById(R.id.rowReminders);
+        StringBuilder summary = new StringBuilder();
+        for (com.babycare.app.domain.ReminderRule.Kind kind : com.babycare.app.domain.ReminderRule.Kind.values()) {
+            com.babycare.app.domain.ReminderRule r = status.engine.get(kind);
+            if (!r.enabled) continue;
+            if (summary.length() > 0) summary.append("；");
+            summary.append(com.babycare.app.reminder.ReminderText.name(this, r)).append(" ");
+            com.babycare.app.domain.ReminderPlanner.Occurrence o = status.engine.preview(kind, status.facts, status.now);
+            summary.append(o == null ? getString(R.string.reminder_wait_anchor)
+                    : com.babycare.app.reminder.ReminderText.when(this, o.at, status.now));
+        }
+        if (status.failed) summary = new StringBuilder(status.error);
+        else if (!status.notifications && summary.length() > 0) summary.append(" · ").append(getString(R.string.reminder_system_pending));
+        String text = summary.length() == 0 ? getString(R.string.reminder_empty) : summary.toString();
+        remindersSummary.setText(text);
+        remindersSummary.setTag(R.id.rowReminders, text);
+
+    }
+
 }

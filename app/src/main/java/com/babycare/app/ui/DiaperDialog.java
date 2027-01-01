@@ -146,7 +146,7 @@ public final class DiaperDialog extends BaseRecordDialog {
                 ? selectedLevel(stoolGroup, R.id.stoolSmall, R.id.stoolMedium, R.id.stoolLarge, R.id.stoolNone)
                 : null;
         target.stoolColor = target.hasStool ? selectedStoolColor : null;
-        saveButton.setEnabled(false);
+        beginSave(saveButton);
         Async.run(new Async.Task<Void>() {
             @Override
             public Void call() throws Exception {
@@ -162,7 +162,7 @@ public final class DiaperDialog extends BaseRecordDialog {
 
             @Override
             public void onError(Throwable error) {
-                saveButton.setEnabled(true);
+                saveFailed(saveButton);
                 showError(error);
             }
         });

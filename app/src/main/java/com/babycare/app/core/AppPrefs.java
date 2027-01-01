@@ -12,6 +12,23 @@ public final class AppPrefs {
     private static final String KEY_LAST_BACKUP_AT = "last_backup_at";
     private static final String KEY_BACKUP_SNOOZE_UNTIL = "backup_snooze_until";
 
+    public static boolean reminderDelivered(Context context, com.babycare.app.domain.ReminderRule.Kind kind) {
+        return prefs(context).getBoolean("reminder_delivered_" + kind.name(), false);
+    }
+
+    public static void setReminderDelivered(Context context, com.babycare.app.domain.ReminderRule.Kind kind, boolean value) {
+        prefs(context).edit().putBoolean("reminder_delivered_" + kind.name(), value).commit();
+    }
+
+    public static long lastAwakeFact(Context context) {
+        return prefs(context).getLong("last_awake_fact", 0L);
+    }
+
+    public static void recordWakeFact(Context context, long at) {
+        if (at <= 0 || at > System.currentTimeMillis() + 60_000L) throw new IllegalArgumentException("Bad wake time");
+        if (at > lastAwakeFact(context)) prefs(context).edit().putLong("last_awake_fact", at).commit();
+    }
+
     private AppPrefs() {}
 
     private static SharedPreferences prefs(Context context) {

@@ -110,7 +110,7 @@ public final class BackupCodec {
             throw new BackupException("这不是有效的 JSON 备份文件。", e);
         }
         if (!APP_ID.equals(optionalString(root, "app", "备份文件"))) {
-            throw new BackupException("这不是宝宝护理的备份文件。");
+            throw new BackupException("这不是晨晨日记的备份文件。");
         }
         long version = requireLong(root, "schemaVersion", "备份文件");
         if (version < FIRST_SUPPORTED_VERSION || version > SCHEMA_VERSION) {

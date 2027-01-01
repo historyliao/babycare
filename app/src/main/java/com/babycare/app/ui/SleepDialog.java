@@ -52,7 +52,22 @@ public final class SleepDialog extends BaseRecordDialog {
             applyOngoing();
         });
         bindActions();
+        dirtyBaseline = currentSleep();
     }
+
+    private String dirtyBaseline;
+    private String currentSleep() {
+        return start.get() + "|" + end.get() + "|" + ongoing.isChecked();
+    }
+
+    @Override protected boolean recordDraftDirty() {
+        return dirtyBaseline != null && !dirtyBaseline.equals(currentSleep());
+    }
+
+    @Override protected void onSavedDraft() {
+        dirtyBaseline = null;
+    }
+
 
     private void applyOngoing() {
         endSection.setVisibility(ongoing.getVisibility() == View.VISIBLE && ongoing.isChecked()
@@ -98,7 +113,7 @@ public final class SleepDialog extends BaseRecordDialog {
         final SleepRecord target = original == null ? new SleepRecord() : original.copy();
         target.startAt = startValue;
         target.endAt = endValue;
-        saveButton.setEnabled(false);
+        beginSave(saveButton);
         Async.run(new Async.Task<Void>() {
             @Override
             public Void call() throws Exception {
@@ -109,15 +124,15 @@ public final class SleepDialog extends BaseRecordDialog {
         }, new Async.Callback<Void>() {
             @Override
             public void onSuccess(Void value) {
+                dirtyBaseline = null;
                 saved();
             }
 
             @Override
             public void onError(Throwable error) {
-                saveButton.setEnabled(true);
+                saveFailed(saveButton);
                 showError(error);
             }
         });
     }
 }
-

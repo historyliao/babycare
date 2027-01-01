@@ -1,0 +1,117 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:background="?attr/pageBg"
+    android:orientation="vertical">
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="52dp"
+        android:gravity="center_vertical"
+        android:orientation="horizontal"
+        android:paddingLeft="18dp"
+        android:paddingRight="12dp">
+        <TextView style="@style/TopBarTitle" android:layout_width="wrap_content"
+            android:layout_height="wrap_content" android:text="@string/reminders_title" />
+    </LinearLayout>
+
+    <ScrollView android:layout_width="match_parent" android:layout_height="0dp"
+        android:layout_weight="1" android:clipToPadding="false"
+        android:fillViewport="false" android:paddingLeft="16dp"
+        android:paddingRight="16dp" android:paddingBottom="24dp" android:scrollbars="none">
+        <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content"
+            android:orientation="vertical">
+
+            <TextView android:id="@+id/reminderNotice" style="@style/SecondaryText"
+                android:layout_width="match_parent" android:layout_height="wrap_content"
+                android:layout_marginTop="4dp" android:layout_marginBottom="8dp"
+                android:text="@string/reminder_notice" />
+
+            <LinearLayout android:id="@+id/reminderSystemCard" style="@style/Card"
+                android:layout_width="match_parent" android:layout_height="wrap_content"
+                android:layout_marginBottom="10dp" android:orientation="vertical" android:padding="14dp">
+                <TextView android:id="@+id/reminderSystemStatus" style="@style/SecondaryText"
+                    android:layout_width="match_parent" android:layout_height="wrap_content"
+                    android:textColor="?attr/danger" />
+                <Button android:id="@+id/reminderSystemButton" style="@style/SecondaryButton"
+                    android:layout_width="match_parent" android:layout_height="50dp"
+                    android:layout_marginTop="10dp" android:text="@string/reminder_check_system" />
+            </LinearLayout>
+
+            <LinearLayout android:id="@+id/reminderFeedingCard" style="@style/Card"
+                android:layout_width="match_parent" android:layout_height="wrap_content"
+                android:clickable="true" android:focusable="true"
+                android:orientation="horizontal" android:gravity="center_vertical"
+                android:paddingLeft="16dp" android:paddingTop="8dp"
+                android:paddingRight="10dp" android:paddingBottom="8dp">
+                <LinearLayout android:layout_width="0dp" android:layout_height="wrap_content"
+                    android:layout_weight="1" android:orientation="vertical">
+                    <TextView style="@style/SectionTitle" android:layout_width="wrap_content"
+                        android:layout_height="wrap_content" android:text="@string/reminder_feeding" />
+                    <TextView android:id="@+id/reminderFeedingNext" style="@style/BodyText"
+                        android:layout_width="match_parent" android:layout_height="wrap_content"
+                        android:layout_marginTop="4dp" android:textSize="14sp" />
+                    <TextView android:id="@+id/reminderFeedingSummary" style="@style/SecondaryText"
+                        android:layout_width="match_parent" android:layout_height="wrap_content"
+                        android:layout_marginTop="3dp" />
+                </LinearLayout>
+                <Switch android:id="@+id/reminderFeedingSwitch" android:layout_width="wrap_content"
+                    android:layout_height="48dp" android:layout_marginLeft="8dp" android:minWidth="48dp"
+                    android:contentDescription="@string/reminder_switch" android:showText="false" />
+            </LinearLayout>
+
+            <TextView style="@style/SectionTitle" android:layout_width="wrap_content"
+                android:layout_height="wrap_content" android:layout_marginTop="18dp"
+                android:layout_marginBottom="8dp" android:text="@string/reminder_sleep_heading" />
+
+            <LinearLayout android:id="@+id/reminderBedtimeCard" style="@style/Card"
+                android:layout_width="match_parent" android:layout_height="wrap_content"
+                android:clickable="true" android:focusable="true"
+                android:orientation="horizontal" android:gravity="center_vertical"
+                android:paddingLeft="16dp" android:paddingTop="8dp"
+                android:paddingRight="10dp" android:paddingBottom="8dp">
+                <LinearLayout android:layout_width="0dp" android:layout_height="wrap_content"
+                    android:layout_weight="1" android:orientation="vertical">
+                    <TextView style="@style/SectionTitle" android:layout_width="wrap_content"
+                        android:layout_height="wrap_content" android:text="@string/reminder_bedtime" />
+                    <TextView android:id="@+id/reminderBedtimeNext" style="@style/BodyText"
+                        android:layout_width="match_parent" android:layout_height="wrap_content"
+                        android:layout_marginTop="4dp" android:textSize="14sp" />
+                    <TextView android:id="@+id/reminderBedtimeSummary" style="@style/SecondaryText"
+                        android:layout_width="match_parent" android:layout_height="wrap_content"
+                        android:layout_marginTop="3dp" />
+                </LinearLayout>
+                <Switch android:id="@+id/reminderBedtimeSwitch" android:layout_width="wrap_content"
+                    android:layout_height="48dp" android:layout_marginLeft="8dp" android:minWidth="48dp"
+                    android:contentDescription="@string/reminder_switch" android:showText="false" />
+            </LinearLayout>
+
+            <LinearLayout android:id="@+id/reminderWakeCard" style="@style/Card"
+                android:layout_width="match_parent" android:layout_height="wrap_content"
+                android:layout_marginTop="10dp" android:clickable="true" android:focusable="true"
+                android:orientation="horizontal" android:gravity="center_vertical"
+                android:paddingLeft="16dp" android:paddingTop="8dp"
+                android:paddingRight="10dp" android:paddingBottom="8dp">
+                <LinearLayout android:layout_width="0dp" android:layout_height="wrap_content"
+                    android:layout_weight="1" android:orientation="vertical">
+                    <TextView style="@style/SectionTitle" android:layout_width="wrap_content"
+                        android:layout_height="wrap_content" android:text="@string/reminder_wake" />
+                    <TextView android:id="@+id/reminderWakeNext" style="@style/BodyText"
+                        android:layout_width="match_parent" android:layout_height="wrap_content"
+                        android:layout_marginTop="4dp" android:textSize="14sp" />
+                    <TextView android:id="@+id/reminderWakeSummary" style="@style/SecondaryText"
+                        android:layout_width="match_parent" android:layout_height="wrap_content"
+                        android:layout_marginTop="3dp" />
+                </LinearLayout>
+                <Switch android:id="@+id/reminderWakeSwitch" android:layout_width="wrap_content"
+                    android:layout_height="48dp" android:layout_marginLeft="8dp" android:minWidth="48dp"
+                    android:contentDescription="@string/reminder_switch" android:showText="false" />
+            </LinearLayout>
+
+            <TextView android:id="@+id/reminderEmptyNote" style="@style/SecondaryText"
+                android:layout_width="match_parent" android:layout_height="wrap_content"
+                android:layout_marginTop="14dp" android:text="@string/reminder_empty_row_note" />
+        </LinearLayout>
+    </ScrollView>
+</LinearLayout>

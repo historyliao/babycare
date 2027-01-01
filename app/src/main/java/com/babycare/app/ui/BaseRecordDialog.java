@@ -29,6 +29,7 @@ public abstract class BaseRecordDialog extends Dialog {
     protected final Activity activity;
     protected final CareRepository repo;
     protected final Listener listener;
+    private boolean saveInProgress;
 
     protected BaseRecordDialog(Activity activity, Listener listener) {
         super(activity, ThemeManager.dialogTheme(activity));
@@ -74,10 +75,40 @@ public abstract class BaseRecordDialog extends Dialog {
     }
 
     protected void saved() {
+        saveInProgress = false;
+        onSavedDraft();
         Toast.makeText(activity, R.string.toast_saved, Toast.LENGTH_SHORT).show();
         dismiss();
         listener.onRecordsChanged();
     }
+
+    /** Called once a save has committed, before the dialog is dismissed. */
+    protected void onSavedDraft() {}
+
+    /** Disable the submit button and ignore outside/back dismissals while the write is in flight. */
+    protected void beginSave(View button) {
+        saveInProgress = true;
+        if (button != null) button.setEnabled(false);
+    }
+
+    protected void saveFailed(View button) {
+        saveInProgress = false;
+        if (button != null) button.setEnabled(true);
+    }
+
+    protected boolean recordDraftDirty() { return false; }
+
+    @Override public void dismiss() {
+        if (saveInProgress) return;
+        if (recordDraftDirty() && activity != null && !activity.isFinishing()) {
+            new AlertDialog.Builder(activity).setTitle(R.string.cancel).setMessage("放弃这次未保存的记录？")
+                    .setNegativeButton(R.string.cancel, null).setPositiveButton("放弃", (d, which) -> super.dismiss()).show();
+            return;
+        }
+        super.dismiss();
+    }
+
+    protected float dpF(float value) { return value * getContext().getResources().getDisplayMetrics().density; }
 
     protected void confirmDelete(final Async.Task<Void> deleteTask, final View deleteButton) {
         confirmDelete(deleteTask, deleteButton, R.string.delete_message);
@@ -92,10 +123,12 @@ public abstract class BaseRecordDialog extends Dialog {
                 .setPositiveButton(R.string.delete, new DialogInterface.OnClickListener() {
                     @Override
                     public void onClick(DialogInterface dialog, int which) {
+                        if (saveInProgress) return;
                         if (deleteButton != null) deleteButton.setEnabled(false);
                         Async.run(deleteTask, new Async.Callback<Void>() {
                             @Override
                             public void onSuccess(Void value) {
+                                onSavedDraft();
                                 Toast.makeText(activity, "已删除", Toast.LENGTH_SHORT).show();
                                 dismiss();
                                 listener.onRecordsChanged();
